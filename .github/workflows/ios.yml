@@ -12,6 +12,10 @@ on:
         description: Test build (pretend payments, server address can be changed in Profile)
         type: boolean
         default: true
+      install_file:
+        description: Also build the .ipa (off = only run the simulator test)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -29,6 +33,7 @@ defaults:
 
 jobs:
   ipa:
+    if: ${{ inputs.install_file }}
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -197,8 +202,7 @@ jobs:
           sudo ifconfig lo0 alias "$host"
           mkdir -p "$RUNNER_TEMP/screens"
           nohup node test/sample-server.mjs "$port" > "$RUNNER_TEMP/screens/server.log" 2>&1 &
-          sleep 2
-          curl -sf "$EXPO_PUBLIC_API_URL/api/user/salons" | head -c 100
+          curl -sf --retry 30 --retry-delay 1 --retry-connrefused "$EXPO_PUBLIC_API_URL/api/user/salons" | head -c 100
 
       - name: Install the app
         run: xcrun simctl install "$UDID" "$RUNNER_TEMP"/build/Build/Products/Release-iphonesimulator/*.app

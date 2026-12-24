@@ -170,8 +170,7 @@ jobs:
           sudo ip addr add "$host/32" dev lo
           mkdir -p "$RUNNER_TEMP/screens"
           nohup node test/sample-server.mjs "$port" > "$RUNNER_TEMP/screens/server.log" 2>&1 &
-          sleep 2
-          curl -sf "$EXPO_PUBLIC_API_URL/api/user/salons" | head -c 100
+          curl -sf --retry 30 --retry-delay 1 --retry-connrefused "$EXPO_PUBLIC_API_URL/api/user/salons" | head -c 100
 
       - name: Launch
         run: |
