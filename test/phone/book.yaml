@@ -1,0 +1,36 @@
+# A whole booking in the real app: browse, sign in, pay on the pretend page, see it confirmed.
+appId: in.mysalongo.app
+---
+- launchApp: {clearState: true, clearKeychain: true}
+- extendedWaitUntil: {visible: "Stillwater Spa.*", timeout: 60000}
+- takeScreenshot: 01-home
+- scrollUntilVisible: {element: "Brass & Blade.*", direction: DOWN, centerElement: true}
+- tapOn: "Brass & Blade.*"
+- extendedWaitUntil: {visible: "Reviews", timeout: 20000}
+- takeScreenshot: 02-salon
+- scrollUntilVisible: {element: "Classic haircut.*", direction: DOWN, centerElement: true}
+- tapOn: "Classic haircut.*"
+- tapOn: "Choose time"
+- extendedWaitUntil: {visible: "Welcome to SalonGo", timeout: 15000}
+- tapOn: "Phone number"
+- inputText: "9876543210"
+- takeScreenshot: 03-sign-in
+- tapOn: "Send code"
+- extendedWaitUntil: {visible: "Enter the code", timeout: 15000}
+- inputText: "123456"
+- extendedWaitUntil: {visible: "Stylist", timeout: 20000}
+- scrollUntilVisible: {element: "11:00 AM", direction: DOWN, centerElement: true}
+- tapOn: "11:00 AM"
+- takeScreenshot: 04-time
+- tapOn: "Continue"
+- extendedWaitUntil: {visible: "Pay ₹.*", timeout: 20000}
+- takeScreenshot: 05-review
+- tapOn: "Pay ₹.*"
+- extendedWaitUntil: {visible: "Pretend payment", timeout: 30000}
+- takeScreenshot: 06-payment
+- tapOn: "Pay now"
+- extendedWaitUntil: {visible: "You are booked", timeout: 20000}
+- takeScreenshot: 07-booked
+- tapOn: "View booking"
+- extendedWaitUntil: {visible: "Confirmed", timeout: 15000}
+- takeScreenshot: 08-booking

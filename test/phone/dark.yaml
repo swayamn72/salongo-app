@@ -1,0 +1,22 @@
+# Runs after book.yaml: still signed in after a restart, tabs work, and dark mode is kept.
+appId: in.mysalongo.app
+---
+- launchApp: {stopApp: true}
+- extendedWaitUntil: {visible: "Stillwater Spa.*", timeout: 60000}
+- tapOn: {text: "Profile.*", index: 0}
+- extendedWaitUntil: {visible: "Riya Sen", timeout: 15000}
+- takeScreenshot: 09-profile
+- tapOn: "Appearance.*"
+- extendedWaitUntil: {visible: "Easier on the eyes at night|Dark", timeout: 10000}
+- takeScreenshot: 10-appearance
+- tapOn: "Dark"
+- extendedWaitUntil: {visible: "Riya Sen", timeout: 10000}
+- tapOn: {text: "Bookings.*", index: 0}
+- extendedWaitUntil: {visible: "Upcoming", timeout: 10000}
+- takeScreenshot: 11-bookings-dark
+- launchApp: {stopApp: true}
+- extendedWaitUntil: {visible: "Stillwater Spa.*", timeout: 60000}
+- takeScreenshot: 12-home-dark
+- tapOn: {text: "Search.*", index: 1}
+- waitForAnimationToEnd
+- takeScreenshot: 13-search-dark
