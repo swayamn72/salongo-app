@@ -6,6 +6,7 @@ import {Figtree_700Bold} from '@expo-google-fonts/figtree/700Bold';
 import {QueryClientProvider, focusManager} from '@tanstack/react-query';
 import {useFonts} from 'expo-font';
 import {DarkTheme, DefaultTheme, Stack, ThemeProvider} from 'expo-router';
+import {NavigationBar} from 'expo-navigation-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import {useEffect, type ComponentProps} from 'react';
 import {AppState, Platform} from 'react-native';
@@ -70,6 +71,8 @@ export default function Layout() {
       <KeyboardProvider>
         <QueryClientProvider client={client}>
           <ThemeProvider value={{...base, colors: {...base.colors, background: c.bg, card: c.bg, text: c.text, border: c.line, primary: c.rose}}}>
+            {/* Android's back, home and recents buttons follow the app's colours. */}
+            {Platform.OS === 'android' && <NavigationBar style="auto" />}
             <Stack screenOptions={{
               // The clock colour. Set per screen: a <StatusBar> on the salon page had no effect on phones.
               statusBarStyle: dark ? 'light' : 'dark',

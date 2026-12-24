@@ -77,6 +77,12 @@
             "image": "./assets/icon.png"
           }
         }
+      ],
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
       ]
     ],
     "experiments": {
