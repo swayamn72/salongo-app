@@ -62,14 +62,21 @@ jobs:
           key: app-gradle-${{ hashFiles('package-lock.json') }}
           restore-keys: app-gradle-
 
-      # x86_64 is only for the emulator, so that it tests the very file people install.
+      # Test builds skip old 32-bit phones to build faster. x86_64 is only for the emulator, so that it tests the very file people install.
       - name: Build the .apk
         working-directory: android
         run: |
           ./gradlew :app:assembleRelease --no-daemon --console=plain \
-            -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+            -PreactNativeArchitectures=arm64-v8a,x86_64${{ !inputs.test_build && ',armeabi-v7a' || '' }}
           mkdir "$RUNNER_TEMP/apk"
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/apk/SalonGo.apk"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SalonGo-android-apk
+          path: ${{ runner.temp }}/apk/SalonGo.apk
+          retention-days: 14
+          if-no-files-found: error
 
       - name: Verify the .apk
         run: |
@@ -88,13 +95,6 @@ jobs:
           unzip -q "$apk" assets/index.android.bundle -d "$RUNNER_TEMP/check"
           test -n "$EXPO_PUBLIC_API_URL" || fail "api_url is empty"
           grep -aqF "$EXPO_PUBLIC_API_URL" "$RUNNER_TEMP/check/assets/index.android.bundle" || fail "The API URL is not in the bundle"
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: SalonGo-android-apk
-          path: ${{ runner.temp }}/apk/SalonGo.apk
-          retention-days: 14
-          if-no-files-found: error
 
   emulator:
     needs: apk
