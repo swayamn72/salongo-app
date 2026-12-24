@@ -149,16 +149,17 @@ jobs:
           # The phone needs several GB, and these large tools are not used here.
           sudo rm -rf /usr/share/dotnet /opt/ghc "$ANDROID_HOME/ndk"
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          image="system-images;android-36;google_apis;x86_64"
+          # Private repositories get 2 cores, where the Android 16 phone crashes.
+          image="system-images;android-34;google_apis;x86_64"
           yes | "$sdk/sdkmanager" --licenses > /dev/null || true
           "$sdk/sdkmanager" emulator platform-tools "$image" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
-          echo no | "$sdk/avdmanager" create avd -n ci -k "$image" -d pixel_7
+          echo no | "$sdk/avdmanager" create avd -n ci -k "$image" -d pixel_5
           echo "disk.dataPartition.size=4G" >> "$ANDROID_AVD_HOME/ci.avd/config.ini"
           df -h /
           mkdir -p "$RUNNER_TEMP/screens"
           nohup "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim \
-            -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/screens/emulator.log" 2>&1 &
+            -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 2 > "$RUNNER_TEMP/screens/emulator.log" 2>&1 &
           adb="$ANDROID_HOME/platform-tools/adb"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           for i in $(seq 100); do
@@ -167,7 +168,15 @@ jobs:
             sleep 3
           done
           [ -n "${booted:-}" ] || { echo "::error::The emulator did not start"; cat "$RUNNER_TEMP/screens/emulator.log"; exit 1; }
-          for scale in window_animation_scale transition_animation_scale; do "$adb" shell settings put global $scale 0.5; done
+          for scale in window_animation_scale transition_animation_scale; do "$adb" shell settings put global $scale 0; done
+          "$adb" shell settings put global animator_duration_scale 1
+          # First boot keeps working for a while. Wait until it is calm.
+          for i in $(seq 24); do
+            load="$("$adb" shell cat /proc/loadavg | cut -d. -f1)"
+            echo "load $load"
+            [ "$load" -lt 4 ] && break
+            sleep 10
+          done
 
       # The app calls the address built into it, so this machine answers there with test/sample.
       - name: Start the sample server
@@ -186,7 +195,7 @@ jobs:
           adb install "$RUNNER_TEMP/apk/SalonGo.apk"
           adb logcat -c
           adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
-          sleep 20
+          sleep 40
           adb exec-out screencap -p > "$out/01-launch.png"
           adb shell pidof "$APP_ID" || { echo "::error::The app is not running"; adb logcat -d -b crash; exit 1; }
 
@@ -210,7 +219,7 @@ jobs:
         timeout-minutes: 2
         run: |
           timeout 30 adb logcat -d -b crash > "$RUNNER_TEMP/screens/crash.log" || true
-          timeout 30 adb logcat -d ReactNative:V ReactNativeJS:V AndroidRuntime:E '*:S' > "$RUNNER_TEMP/screens/app.log" || true
+          timeout 60 adb logcat -d '*:W' ReactNative:V ReactNativeJS:V > "$RUNNER_TEMP/screens/app.log" || true
 
       - uses: actions/upload-artifact@v7
         if: always()
