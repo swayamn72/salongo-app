@@ -149,8 +149,9 @@ jobs:
           # The phone needs several GB, and these large tools are not used here.
           sudo rm -rf /usr/share/dotnet /opt/ghc "$ANDROID_HOME/ndk"
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          # Private repositories get 2 cores, where the Android 16 phone crashes.
-          image="system-images;android-34;google_apis;x86_64"
+          # Private repositories get 2 cores, where the Android 16 phone crashes. No Google services:
+          # they update on first boot, and Android then closes the apps that use them.
+          image="system-images;android-34;default;x86_64"
           yes | "$sdk/sdkmanager" --licenses > /dev/null || true
           "$sdk/sdkmanager" emulator platform-tools "$image" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
@@ -219,7 +220,7 @@ jobs:
         timeout-minutes: 2
         run: |
           timeout 30 adb logcat -d -b crash > "$RUNNER_TEMP/screens/crash.log" || true
-          timeout 60 adb logcat -d '*:W' ReactNative:V ReactNativeJS:V > "$RUNNER_TEMP/screens/app.log" || true
+          timeout 60 adb logcat -d '*:W' ActivityManager:I ReactNative:V ReactNativeJS:V > "$RUNNER_TEMP/screens/app.log" || true
 
       - uses: actions/upload-artifact@v7
         if: always()

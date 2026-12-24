@@ -1,5 +1,4 @@
 import {router, Stack, useLocalSearchParams} from 'expo-router';
-import {StatusBar} from 'expo-status-bar';
 import {useState} from 'react';
 import {FlatList, Linking, Platform, ScrollView, Share, View, useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -128,7 +127,7 @@ export default function SalonScreen() {
   const next = () => router.push(signed ? '/book/time' : {pathname: '/sign-in', params: {next: '/book/time'}});
   return (
     <View style={{flex: 1, backgroundColor: c.bg}}>
-      {Platform.OS === 'ios' ? <Stack.Screen options={{statusBarStyle: q.isError && !dark ? 'dark' : 'light'}} /> : <StatusBar style={q.isError ? (dark ? 'light' : 'dark') : 'light'} />}
+      <Stack.Screen options={{statusBarStyle: q.isError && !dark ? 'dark' : 'light'}} />
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{paddingBottom: bottom + (items.length ? 130 : 40)}}>
         {!q.isError && <View>
           <FlatList horizontal pagingEnabled showsHorizontalScrollIndicator={false} data={photos} keyExtractor={(_, i) => String(i)} style={{height: 330}}

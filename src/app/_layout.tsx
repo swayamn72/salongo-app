@@ -7,7 +7,6 @@ import {QueryClientProvider, focusManager} from '@tanstack/react-query';
 import {useFonts} from 'expo-font';
 import {DarkTheme, DefaultTheme, Stack, ThemeProvider} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import {StatusBar} from 'expo-status-bar';
 import {useEffect, type ComponentProps} from 'react';
 import {AppState, Platform} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
@@ -71,10 +70,9 @@ export default function Layout() {
       <KeyboardProvider>
         <QueryClientProvider client={client}>
           <ThemeProvider value={{...base, colors: {...base.colors, background: c.bg, card: c.bg, text: c.text, border: c.line, primary: c.rose}}}>
-            {/* On iPhone each screen sets its own clock colour, with statusBarStyle. */}
-            {Platform.OS !== 'ios' && <StatusBar style={dark ? 'light' : 'dark'} />}
             <Stack screenOptions={{
-              ...(Platform.OS === 'ios' && {statusBarStyle: dark ? 'light' as const : 'dark' as const}),
+              // The clock colour. Set per screen: a <StatusBar> on the salon page had no effect on phones.
+              statusBarStyle: dark ? 'light' : 'dark',
               headerTintColor: c.text, headerTitleStyle: {fontFamily: font.serif, fontSize: 21}, headerBackButtonDisplayMode: 'minimal',
               headerShadowVisible: false, headerStyle: {backgroundColor: c.bg}, contentStyle: {backgroundColor: c.bg},
             }}>
