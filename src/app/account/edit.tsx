@@ -2,9 +2,10 @@ import {useMutation} from '@tanstack/react-query';
 import * as ImagePicker from 'expo-image-picker';
 import {router} from 'expo-router';
 import {useState} from 'react';
-import {Platform, View} from 'react-native';
+import {View} from 'react-native';
 import {call, message, post, put} from '@/lib/api';
 import {haptic} from '@/lib/haptics';
+import {attach, prepare} from '@/lib/photo';
 import {client, signOut, useMe} from '@/lib/queries';
 import type {Me} from '@/lib/types';
 import {Foot} from '@/ui/Foot';
@@ -23,13 +24,11 @@ function Form({me}: {me: Me}) {
   });
   const photo = useMutation({
     mutationFn: async () => {
-      const picked = await ImagePicker.launchImageLibraryAsync({mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.6});
+      const picked = await ImagePicker.launchImageLibraryAsync({mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 1});
       const file = picked.assets?.[0];
       if (!file) return;
       const form = new FormData();
-      const type = file.mimeType ?? 'image/jpeg';
-      if (Platform.OS === 'web') form.append('profilePicture', await (await fetch(file.uri)).blob(), 'photo.jpg');
-      else form.append('profilePicture', {uri: file.uri, type, name: `photo.${type.split('/')[1]}`} as any);
+      await attach(form, 'image', (await prepare(file.uri)).uri);
       await call('POST', '/api/user/auth/profile/picture', form);
       await reload();
     },

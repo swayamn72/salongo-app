@@ -74,7 +74,7 @@ export default function Layout() {
             {/* On iPhone each screen sets its own clock colour, with statusBarStyle. */}
             {Platform.OS !== 'ios' && <StatusBar style={dark ? 'light' : 'dark'} />}
             <Stack screenOptions={{
-              ...(Platform.OS === 'ios' && {statusBarStyle: 'auto' as const}),
+              ...(Platform.OS === 'ios' && {statusBarStyle: dark ? 'light' as const : 'dark' as const}),
               headerTintColor: c.text, headerTitleStyle: {fontFamily: font.serif, fontSize: 21}, headerBackButtonDisplayMode: 'minimal',
               headerShadowVisible: false, headerStyle: {backgroundColor: c.bg}, contentStyle: {backgroundColor: c.bg},
             }}>

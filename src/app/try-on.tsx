@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useMutation} from '@tanstack/react-query';
 import {Image} from 'expo-image';
-import {ImageManipulator, SaveFormat} from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import {router} from 'expo-router';
 import {useEffect, useState} from 'react';
@@ -9,6 +8,7 @@ import {ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, View} from
 import {ApiError, call, message, post} from '@/lib/api';
 import {filters} from '@/lib/filters';
 import {haptic} from '@/lib/haptics';
+import {attach, prepare, type Shot} from '@/lib/photo';
 import {client, useLooks, useSignedIn} from '@/lib/queries';
 import type {Looks, Usage} from '@/lib/types';
 import {Foot} from '@/ui/Foot';
@@ -18,20 +18,6 @@ import {font, useColors} from '@/ui/theme';
 
 const CONSENT = 'salongo.tryon.consent';
 const genders = [['All', ''], ['Women', 'women'], ['Men', 'men']] as const;
-type Shot = {uri: string; ratio: number};
-
-/** Crops to the shape the server uses, so before and after line up, and keeps the upload small. */
-async function prepare(uri: string): Promise<Shot> {
-  const {width: w, height: h} = await ImageManipulator.manipulate(uri).renderAsync();
-  const ratio = Math.min(4 / 3, Math.max(3 / 4, w / h));
-  const width = Math.floor(Math.min(w, h * ratio)), height = Math.floor(Math.min(h, w / ratio));
-  const edit = ImageManipulator.manipulate(uri).crop({originX: Math.floor((w - width) / 2), originY: Math.floor((h - height) / 2), width, height});
-  const max = Math.max(width, height);
-  if (max > 1024) edit.resize({width: Math.round(width * 1024 / max)});
-  const saved = await (await edit.renderAsync()).saveAsync({format: SaveFormat.JPEG, compress: 0.9});
-  return {uri: saved.uri, ratio};
-}
-
 async function pick(from: 'camera' | 'library') {
   if (from === 'camera' && Platform.OS !== 'web' && !(await ImagePicker.requestCameraPermissionsAsync()).granted) throw new Error('Allow the camera in your phone settings, or choose a photo instead.');
   const options = {mediaTypes: ['images' as const], quality: 1};
@@ -81,8 +67,7 @@ function Screen({looks}: {looks: Looks}) {
   const create = useMutation({
     mutationFn: async () => {
       const form = new FormData();
-      if (Platform.OS === 'web') form.append('photo', await (await fetch(shot!.uri)).blob(), 'photo.jpg');
-      else form.append('photo', {uri: shot!.uri, type: 'image/jpeg', name: 'photo.jpg'} as any);
+      await attach(form, 'photo', shot!.uri);
       form.append('styleId', styleId);
       form.append('colourId', colourId);
       form.append('consent', 'true');
@@ -161,7 +146,7 @@ function Screen({looks}: {looks: Looks}) {
           return (
             <Tap key={x.id} accessibilityRole="radio" accessibilityState={{checked: on}} accessibilityLabel={x.name} onPress={() => {haptic.select(); setColourId(x.id);}} style={{width: 72, alignItems: 'center', gap: 6}}>
               <View style={{padding: 3, borderRadius: 30, borderWidth: 2, borderColor: on ? c.rose : 'transparent'}}>
-                <View style={{width: 48, height: 48, borderRadius: 24, backgroundColor: x.hex || c.card, borderWidth: x.hex ? 0 : 1, borderColor: c.field, alignItems: 'center', justifyContent: 'center'}}>{!x.hex && <Icon name="person" size={22} />}</View>
+                <View style={{width: 48, height: 48, borderRadius: 24, backgroundColor: x.hex || c.card, borderWidth: 1, borderColor: x.hex ? c.line : c.field, alignItems: 'center', justifyContent: 'center'}}>{!x.hex && <Icon name="person" size={22} />}</View>
               </View>
               <T v="small" tint={on ? c.text : c.muted} style={{textAlign: 'center', fontFamily: on ? font.semi : font.body}}>{x.name}</T>
             </Tap>

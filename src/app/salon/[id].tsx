@@ -128,7 +128,7 @@ export default function SalonScreen() {
   const next = () => router.push(signed ? '/book/time' : {pathname: '/sign-in', params: {next: '/book/time'}});
   return (
     <View style={{flex: 1, backgroundColor: c.bg}}>
-      {Platform.OS === 'ios' ? <Stack.Screen options={{statusBarStyle: q.isError ? 'auto' : 'light'}} /> : <StatusBar style={q.isError ? (dark ? 'light' : 'dark') : 'light'} />}
+      {Platform.OS === 'ios' ? <Stack.Screen options={{statusBarStyle: q.isError && !dark ? 'dark' : 'light'}} /> : <StatusBar style={q.isError ? (dark ? 'light' : 'dark') : 'light'} />}
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{paddingBottom: bottom + (items.length ? 130 : 40)}}>
         {!q.isError && <View>
           <FlatList horizontal pagingEnabled showsHorizontalScrollIndicator={false} data={photos} keyExtractor={(_, i) => String(i)} style={{height: 330}}

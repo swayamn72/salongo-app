@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import {origin, phone, press, see, shot, signIn, step, test} from './kit.mjs';
 await test(async () => {
   const page = await phone();
@@ -14,6 +15,12 @@ await test(async () => {
   await step('saved', () => open('/account/saved', 'Stillwater Spa', '46-saved'));
   await step('notifications', () => open('/account/notes', 'Refund sent', '47-notes'));
   await step('edit', () => open('/account/edit', 'First name', '48-edit'));
+  await step('profile photo', async () => {
+    const chosen = page.waitForEvent('filechooser'); await press(page, 'Change photo');
+    const saved = page.waitForResponse(r => r.url().endsWith('/profile/picture'));
+    await (await chosen).setFiles(fileURLToPath(new URL('sample/2.jpg', import.meta.url)));
+    if (!(await saved).ok()) throw new Error('photo refused: ' + await (await saved).text());
+  });
   await step('help', () => open('/account/help', /refund/i, '49-help'));
   await step('memberships', async () => {await open('/membership', 'Glow Gold', '50-plans'); await open('/membership/plan-1', /Hair spa/, '51-plan');});
   await step('book with a plan', async () => {

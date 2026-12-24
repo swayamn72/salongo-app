@@ -19,3 +19,9 @@ appId: in.mysalongo.app
 - tapOn: "Try Low Fade"
 - extendedWaitUntil: {visible: "Find a hair salon", timeout: 30000}
 - takeScreenshot: 16-look
+- launchApp: {stopApp: true}
+- extendedWaitUntil: {visible: "Stillwater Spa.*", timeout: 60000}
+- tapOn: {text: "Profile.*", index: 0}
+- tapOn: "Riya Sen.*"
+- extendedWaitUntil: {visible: "Change photo", timeout: 15000}
+- takeScreenshot: 17-details

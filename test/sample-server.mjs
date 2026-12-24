@@ -27,7 +27,16 @@ createServer((req, res) => {
   if (path.endsWith('/check')) return json({success: true, exists: true, isNewUser: false});
   if (path.endsWith('-otp') && !path.endsWith('verify-otp')) return json({success: true});
   if (path.endsWith('/verify-otp')) return json({success: true, token: 'sample', user: s.get['auth/me'].user});
-  if (path === 'try-on/looks') return json({success: true, data: {limitReached: false, image: `data:image/jpeg;base64,${read('./sample/2.jpg').toString('base64')}`, usage: {...s.get['try-on'].data.usage, userRemaining: 2}}});
+  if (path === 'try-on/looks') {
+    const parts = [];
+    return req.on('data', d => parts.push(d)).on('end', () => {
+      const body = Buffer.concat(parts);
+      // The photo must really arrive, as a JPEG with a file name.
+      if (!/name="photo"; filename=/.test(body.toString('latin1')) || !body.includes(Buffer.from([0xff, 0xd8, 0xff]))) return json({success: false, message: 'No photo arrived.'}, 400);
+      console.log('photo', body.length);
+      json({success: true, data: {limitReached: false, image: `data:image/jpeg;base64,${read('./sample/2.jpg').toString('base64')}`, usage: {...s.get['try-on'].data.usage, userRemaining: 2}}});
+    });
+  }
   if (path === 'memberships/booking-preview') return json(s.plan);
   if (path === 'bookings/pricing-preview') return json(s.price);
   if (path === 'bookings') return json(s.made, 201);
