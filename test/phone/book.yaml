@@ -12,7 +12,7 @@ appId: in.mysalongo.app
 - tapOn: "Classic haircut.*"
 - tapOn: "Choose time"
 - extendedWaitUntil: {visible: "Welcome to SalonGo", timeout: 15000}
-- tapOn: "Phone number"
+- tapOn: "98765 43210"
 - inputText: "9876543210"
 - takeScreenshot: 03-sign-in
 - tapOn: "Send code"

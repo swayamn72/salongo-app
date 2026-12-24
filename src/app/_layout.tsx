@@ -70,8 +70,10 @@ export default function Layout() {
       <KeyboardProvider>
         <QueryClientProvider client={client}>
           <ThemeProvider value={{...base, colors: {...base.colors, background: c.bg, card: c.bg, text: c.text, border: c.line, primary: c.rose}}}>
-            <StatusBar style={dark ? 'light' : 'dark'} />
+            {/* On iPhone each screen sets its own clock colour, with statusBarStyle. */}
+            {Platform.OS !== 'ios' && <StatusBar style={dark ? 'light' : 'dark'} />}
             <Stack screenOptions={{
+              ...(Platform.OS === 'ios' && {statusBarStyle: 'auto' as const}),
               headerTintColor: c.text, headerTitleStyle: {fontFamily: font.serif, fontSize: 21}, headerBackButtonDisplayMode: 'minimal',
               headerShadowVisible: false, headerStyle: {backgroundColor: c.bg}, contentStyle: {backgroundColor: c.bg},
             }}>

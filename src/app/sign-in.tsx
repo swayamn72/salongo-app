@@ -2,7 +2,7 @@ import {useMutation} from '@tanstack/react-query';
 import {Image} from 'expo-image';
 import {router, useLocalSearchParams, type Href} from 'expo-router';
 import {useEffect, useRef, useState, type ComponentRef} from 'react';
-import {TextInput, View} from 'react-native';
+import {Platform, TextInput, View} from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-controller';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {message, post} from '@/lib/api';
@@ -16,7 +16,9 @@ type Step = 'who' | 'name' | 'code';
 export default function SignIn() {
   const {next} = useLocalSearchParams<{next?: string}>();
   const c = useColors();
-  const {top, bottom} = useSafeAreaInsets();
+  const {top: inset, bottom} = useSafeAreaInsets();
+  // On iPhone this is a card that already starts below the clock.
+  const top = Platform.OS === 'ios' ? 0 : inset;
   const [by, setBy] = useState<'phone' | 'email'>('phone');
   const [step, setStep] = useState<Step>('who');
   const [phone, setPhone] = useState('');

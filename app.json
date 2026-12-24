@@ -14,7 +14,8 @@
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSCalendarsUsageDescription": "Add your salon visits to your calendar."
+        "NSCalendarsUsageDescription": "Add your salon visits to your calendar.",
+        "UIViewControllerBasedStatusBarAppearance": true
       }
     },
     "android": {
