@@ -22,7 +22,7 @@ export default function Profile() {
         {!signed ? <View style={{alignItems: 'center', gap: 10, paddingVertical: 14}}>
           <Avatar size={110} /><T v="display" accessibilityRole="header">Hello</T><T tint={c.muted} style={{textAlign: 'center'}}>Sign in to book, save salons and see your visits.</T>
           <Button title="Sign in" style={{alignSelf: 'stretch', marginTop: 8}} onPress={() => router.push('/sign-in')} />
-        </View> : <Tap accessibilityLabel="Edit your details" onPress={() => router.push('/account/edit')} style={{alignItems: 'center', gap: 4, paddingBottom: 6}}>
+        </View> : <Tap accessibilityLabel={`${me.data?.name ?? ""} Edit your details`.trim()} onPress={() => router.push('/account/edit')} style={{alignItems: 'center', gap: 4, paddingBottom: 6}}>
           <Avatar size={122} name={me.data?.name} uri={me.data?.profilePicture} />
           {me.data ? <><T v="display" accessibilityRole="header" style={{textAlign: 'center', marginTop: 8}}>{me.data.name}</T><T tint={c.muted}>{phoneText(me.data.phone)}</T></> : <Bone height={40} style={{width: 180, marginTop: 10}} />}
           <T tint={c.rose} style={{fontFamily: font.semi, marginTop: 4}}>Edit</T>

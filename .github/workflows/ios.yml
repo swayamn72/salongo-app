@@ -227,7 +227,7 @@ jobs:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000
         run: |
           out="$RUNNER_TEMP/screens"
-          for flow in book dark; do
+          for flow in book dark tryon; do
             maestro --udid "$UDID" test \
               --format junit --output "$out/$flow.xml" \
               --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \

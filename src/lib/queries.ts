@@ -3,7 +3,7 @@ import {router} from 'expo-router';
 import {ApiError, call, get, post, query, session, setToken} from './api';
 import {haptic} from './haptics';
 import {store} from './store';
-import type {Booking, Me, Membership, Note, Review, Salon} from './types';
+import type {Booking, Looks, Me, Membership, Note, Review, Salon} from './types';
 
 export const client = new QueryClient({
   defaultOptions: {queries: {staleTime: 30000, retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status >= 400 && e.status < 500)}},
@@ -61,6 +61,7 @@ export const useBookings = () => useQuery({queryKey: ['bookings'], enabled: useS
 export const useBooking = (id: string) => useQuery({queryKey: ['booking', id], enabled: useSignedIn() && !!id, staleTime: 5000, queryFn: () => get<Booking>(`/api/user/bookings/${id}`)});
 export const useMemberships = () => useQuery({queryKey: ['memberships'], enabled: useSignedIn(), queryFn: () => get<Membership[]>('/api/user/memberships')});
 export const useNotes = () => useQuery({queryKey: ['notes'], enabled: useSignedIn(), queryFn: () => get<Note[]>('/api/user/notifications')});
+export const useLooks = () => useQuery({queryKey: ['looks', useSignedIn()], queryFn: () => get<Looks>('/api/user/try-on')});
 export const useSaved = () => useQuery({queryKey: ['saved'], enabled: useSignedIn(), queryFn: () => get<Salon[]>('/api/user/wishlist')});
 
 export const refreshBookings = () => Promise.all([

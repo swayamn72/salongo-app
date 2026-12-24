@@ -5,7 +5,7 @@ import {useState} from 'react';
 import {ScrollView, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {clock, day, slotTime} from '@/lib/format';
-import {client, place, useBookings, useNotes, useSalons, useTrending} from '@/lib/queries';
+import {client, place, useBookings, useLooks, useNotes, useSalons, useTrending} from '@/lib/queries';
 import {isUpcoming} from '@/lib/status';
 import {Icon} from '@/ui/Icon';
 import {Bone, Chip, Failed, Notice, T, Tap, usePull} from '@/ui/kit';
@@ -29,6 +29,20 @@ function Upcoming() {
         <T v="small">{day(next.date)}, {clock(next.timeSlot)}</T>
       </View>
       <Icon name="right" size={20} tint={c.faint} />
+    </Tap>
+  );
+}
+
+function TryOn() {
+  const c = useColors();
+  const looks = useLooks().data;
+  if (!looks || looks.ready === false) return null;
+  return (
+    <Tap accessibilityLabel="Try a hairstyle on your photo" onPress={() => router.push('/try-on')}
+      style={{marginHorizontal: edge, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 20, borderCurve: 'continuous', backgroundColor: c.tint}}>
+      <Icon name="scissors" size={26} tint={c.rose} />
+      <View style={{flex: 1, gap: 1}}><T v="strong">Try a hairstyle</T><T v="small">See a new cut on your own photo</T></View>
+      <Icon name="right" size={20} tint={c.rose} />
     </Tap>
   );
 }
@@ -64,6 +78,7 @@ export default function Home() {
         {genders.map(([label, value]) => <Chip key={label} label={label} on={gender === value} onPress={() => setGender(value)} />)}
       </ScrollView>
       <View style={{paddingHorizontal: edge}}><Upcoming /></View>
+      <TryOn />
       {trending.length > 1 && !gender && <View style={{gap: 12}}>
         <T v="title" accessibilityRole="header" style={{paddingHorizontal: edge}}>Popular this week</T>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: 12, paddingHorizontal: edge}}>

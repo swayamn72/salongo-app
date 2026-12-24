@@ -43,6 +43,7 @@ const routes: Record<string, ComponentProps<typeof Stack.Screen>['options']> = {
   'account/appearance': sheet,
   'account/help': {title: 'Help'},
   'account/server': {title: 'Test server'},
+  'try-on': {title: 'Try a hairstyle'},
   'membership/index': {title: 'Memberships'},
   'membership/[id]': {title: ''},
 };

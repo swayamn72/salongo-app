@@ -20,6 +20,8 @@ export type Booking = {
   otpUnlockAt?: string; refundAmount?: number; refundStatus?: string; rejectionReason?: string; cancellationReason?: string;
   rescheduleRequest?: {newDate: string; newTime: string; status: string} | null;
 };
+export type Usage = {remaining: number; userLimit: number; userRemaining: number; resetsAt: string};
+export type Looks = {styles: {id: string; gender: 'women' | 'men'; name: string; detail: string}[]; colours: {id: string; name: string; hex: string}[]; usage: Usage; ready?: boolean};
 export type Me = {uid: string; firstName: string; lastName: string; name: string; email: string | null; emailVerified?: boolean; phone: string; profilePicture: string | null};
 export type Membership = {
   purchaseId: string; plan: {id: string; name: string}; salon: {id: string; name: string; logo: string | null; area?: string; city?: string; phone?: string | null} | null;

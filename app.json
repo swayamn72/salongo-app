@@ -44,8 +44,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Choose a photo for your SalonGo profile.",
-          "cameraPermission": false,
+          "photosPermission": "Choose a photo for your profile or to try a new hairstyle.",
+          "cameraPermission": "Take a photo of yourself to try a new hairstyle.",
           "microphonePermission": false
         }
       ],

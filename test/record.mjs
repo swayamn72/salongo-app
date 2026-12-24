@@ -14,7 +14,7 @@ if (!token) throw new Error('Could not sign in. Wait a minute and try again.');
 const day = n => new Date(Date.now() + 330 * 60000 + n * 86400000).toISOString().slice(0, 10);
 const items = {salonId: 'brass', serviceIds: ['mcut'], comboIds: []};
 const get = {};
-for (const p of ['salons', 'salons/trending', 'salons/category-availability', 'salons/suggest', 'salons/glow', 'salons/brass', 'salons/still', 'reviews', 'auth/me', 'bookings', 'memberships', 'memberships/plan-1', 'notifications', 'wishlist'])
+for (const p of ['salons', 'salons/trending', 'salons/category-availability', 'salons/suggest', 'salons/glow', 'salons/brass', 'salons/still', 'reviews', 'auth/me', 'bookings', 'memberships', 'memberships/plan-1', 'notifications', 'wishlist', 'try-on'])
   get[p] = await call('GET', `/api/user/${p}${p === 'reviews' ? '?salonId=brass' : p.endsWith('suggest') ? '?q=beard' : ''}`);
 get.slots = await call('GET', `/api/user/salons/brass/available-slots?date=${day(1)}&serviceDurationMin=30`);
 const plan = await call('POST', '/api/user/memberships/booking-preview', {...items, date: day(1)});

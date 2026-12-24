@@ -1,0 +1,21 @@
+# Runs last: a real photo goes from the phone's own picker, through the crop, to a finished look.
+appId: in.mysalongo.app
+---
+- addMedia: ["../sample/2.jpg"]
+- launchApp: {stopApp: true}
+- extendedWaitUntil: {visible: "Try a hairstyle on your photo", timeout: 60000}
+- tapOn: "Try a hairstyle on your photo"
+- extendedWaitUntil: {visible: "Choose from my photos", timeout: 15000}
+- takeScreenshot: 14-try-on
+- tapOn: "Choose from my photos"
+- extendedWaitUntil: {visible: "Photo(,| taken).*", timeout: 30000}
+- tapOn: {text: "Photo(,| taken).*", index: 0}
+- extendedWaitUntil: {visible: "Change photo", timeout: 30000}
+- scrollUntilVisible: {element: "Low Fade.*", direction: DOWN, centerElement: true}
+- tapOn: "Low Fade.*"
+- scrollUntilVisible: {element: "Read the privacy policy", direction: DOWN}
+- tapOn: "I am 18 or older.*"
+- takeScreenshot: 15-ready
+- tapOn: "Try Low Fade"
+- extendedWaitUntil: {visible: "Find a hair salon", timeout: 30000}
+- takeScreenshot: 16-look

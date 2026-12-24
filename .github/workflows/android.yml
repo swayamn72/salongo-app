@@ -82,7 +82,7 @@ jobs:
           grep -E "^package|sdkVersion|native-code" badging.txt
           grep -q "package: name='$APP_ID'" badging.txt || fail "Wrong package id"
           grep "^uses-permission" badging.txt
-          for no in RECORD_AUDIO SYSTEM_ALERT_WINDOW EXTERNAL_STORAGE CAMERA BACKGROUND_LOCATION CALENDAR READ_CONTACTS; do
+          for no in RECORD_AUDIO SYSTEM_ALERT_WINDOW EXTERNAL_STORAGE BACKGROUND_LOCATION CALENDAR READ_CONTACTS; do
             ! grep "^uses-permission" badging.txt | grep -q "$no" || fail "Unexpected permission: $no"
           done
           unzip -q "$apk" assets/index.android.bundle -d "$RUNNER_TEMP/check"
@@ -191,7 +191,7 @@ jobs:
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
         run: |
           out="$RUNNER_TEMP/screens"
-          for flow in book dark; do
+          for flow in book dark tryon; do
             maestro test \
               --format junit --output "$out/$flow.xml" \
               --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \
