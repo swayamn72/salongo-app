@@ -8,8 +8,9 @@ const shots = process.argv[2];
 if (shots) mkdirSync(shots, {recursive: true});
 const errors = [];
 let browser, last;
-export async function phone(options = {}) {
+export async function phone({fresh, ...options} = {}) {
   const context = await browser.newContext({viewport: {width: 393, height: 852}, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true, timezoneId: 'Asia/Kolkata', ...options});
+  if (!fresh) await context.addInitScript(() => localStorage.setItem('salongo.welcomed', 'true'));
   const page = last = await context.newPage();
   page.setDefaultTimeout(10000);
   page.on('pageerror', e => errors.push(e.message));

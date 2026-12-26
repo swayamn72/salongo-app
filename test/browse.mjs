@@ -17,6 +17,11 @@ await test(async () => {
   await step('guest tabs', async () => {
     await page.goto(origin + '/bookings'); await see(page, 'Your bookings live here'); await page.goto(origin + '/profile'); await see(page, 'Hello'); await shot(page, '09-guest');
   });
+  await step('category tile', async () => {await page.goto(origin); await press(page, 'Beard salons'); await see(page, '2 salons'); await see(page, 'Brass & Blade');});
+  await step('map', async () => {
+    await page.goto(origin); await press(page, /^Map/); await press(page, 'Offers only'); await page.getByRole('button', {name: 'Stillwater Spa', exact: true}).waitFor(); await shot(page, '12-map');
+    if (await page.getByRole('button', {name: 'Brass & Blade', exact: true}).count()) throw new Error('a salon without an offer is still shown');
+  });
   const night = await phone({colorScheme: 'dark'});
   await step('dark', async () => {
     await night.goto(origin); await see(night, 'Glow Studio'); await shot(night, '10-home-dark');

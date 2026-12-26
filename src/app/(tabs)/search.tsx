@@ -29,6 +29,9 @@ export default function Search() {
   const chosen = text.useValue();
   const [typed, setTyped] = useState(chosen);
   const [typing, setTyping] = useState(false);
+  // Another screen can ask for a search.
+  const [asked, setAsked] = useState(chosen);
+  if (asked !== chosen) {setAsked(chosen); setTyped(chosen); setTyping(false);}
   const settled = useSettled(typed);
   const categories = useCategories().data ?? [];
   const hints = useQuery({queryKey: ['hints', settled], enabled: typing && settled.length > 1, queryFn: () => get<{suggestions: Hint[]}>(`/api/user/salons/suggest?q=${encodeURIComponent(settled)}`).then(d => d.suggestions)});
@@ -45,11 +48,14 @@ export default function Search() {
   const quick = (key: keyof typeof f, value: any, label: string) => <Chip label={label} on={f[key] === value} onPress={() => filters.set({...f, [key]: f[key] === value ? undefined : value})} />;
   return (
     <View style={{flex: 1, paddingTop: top + 6, backgroundColor: c.bg}}>
-      <View style={{marginHorizontal: edge, minHeight: 54, borderRadius: 16, borderCurve: 'continuous', borderWidth: 1, borderColor: typing ? c.rose : c.field, backgroundColor: c.card, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16}}>
-        <Icon name="search" />
+      <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: edge}}>
+      <View style={{flex: 1, minHeight: 54, borderRadius: 27, borderWidth: 1, borderColor: typing ? c.rose : c.field, backgroundColor: c.card, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16}}>
+        <Icon name="search" tint={c.rose} />
         <TextInput value={typed} onChangeText={v => {setTyped(v); setTyping(true);}} onFocus={() => setTyping(true)} onSubmitEditing={() => search(typed)} returnKeyType="search" autoCorrect={false}
           accessibilityLabel="Search salons or services" placeholder="Search salons or services" placeholderTextColor={c.muted} selectionColor={c.rose} maxFontSizeMultiplier={1.3} style={{flex: 1, minHeight: 52, color: c.text, fontFamily: font.body, fontSize: 17}} />
         {(typed || typing) ? <Tap accessibilityLabel="Clear search" onPress={() => search('')} style={{width: 48, height: 52, alignItems: 'center', justifyContent: 'center'}}><Icon name="close" size={20} /></Tap> : null}
+      </View>
+      <Tap accessibilityLabel="Map" onPress={() => router.push('/map')} style={{width: 54, height: 54, borderRadius: 27, backgroundColor: c.rose, alignItems: 'center', justifyContent: 'center'}}><Icon name="map" tint={c.onRose} /></Tap>
       </View>
       {typing && settled.length > 1 ? (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding: edge, paddingBottom: 120}}>
@@ -78,7 +84,7 @@ export default function Search() {
             {total !== undefined && <T v="title" accessibilityRole="header" style={{paddingHorizontal: edge}}>{total === 1 ? '1 salon' : `${total} salons`}</T>}
           </View>}
           renderItem={({item}) => <View style={{paddingHorizontal: edge, paddingBottom: 12}}><SalonRow salon={item} /></View>}
-          ListEmptyComponent={list.isPending ? <View style={{paddingHorizontal: edge, gap: 12}}>{[0, 1, 2, 3].map(i => <Bone key={i} height={112} />)}</View>
+          ListEmptyComponent={list.isPending ? <View style={{paddingHorizontal: edge, gap: 12}}>{[0, 1, 2, 3].map(i => <Bone key={i} height={136} />)}</View>
             : list.isError ? <Failed error={list.error} retry={list.refetch} />
             : <Notice icon="search" title="Nothing matches" text="Try a different word or fewer filters." action="Clear everything" onPress={() => {filters.set({}); search('');}} />} />
       )}

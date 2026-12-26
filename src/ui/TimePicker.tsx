@@ -10,7 +10,7 @@ import {edge, font, useColors} from './theme';
 
 type Slot = {time: string; locked: boolean};
 export type Pick = {date: string; time?: string; chair: string; chairName?: string};
-const parts = [['Morning', 0, 12], ['Afternoon', 12, 17], ['Evening', 17, 24]] as const;
+const parts = [['Morning', 0, 12, 'sunrise'], ['Afternoon', 12, 17, 'sun'], ['Evening', 17, 24, 'moon']] as const;
 
 /** Day, stylist and time. The server decides what is free and what still fits before closing. */
 export function TimePicker({salonId, minutes, value, onChange, bookingId}: {salonId: string; minutes: number; value: Pick; onChange: (next: Pick) => void; bookingId?: string}) {
@@ -58,11 +58,11 @@ export function TimePicker({salonId, minutes, value, onChange, bookingId}: {salo
         {slots.isPending ? <Bone height={200} /> : slots.isError ? <Failed error={slots.error} retry={slots.refetch} />
           : !free ? <View style={{alignItems: 'center', gap: 4, paddingVertical: 30}}><T v="name">No free times</T><T tint={c.muted} style={{textAlign: 'center'}}>Try another day{team.length ? ' or stylist' : ''}.</T>
             {following && <Button kind="outline" small title={`See ${day(following).replace('Tomorrow', 'tomorrow')}`} style={{marginTop: 12}} onPress={() => onChange({...value, date: following, time: undefined})} />}</View>
-          : parts.map(([label, from, to]) => {
+          : parts.map(([label, from, to, icon]) => {
             const inside = slots.data.filter(s => Number(s.time.slice(0, 2)) >= from && Number(s.time.slice(0, 2)) < to);
             if (!inside.some(s => !s.locked)) return null;
             return (
-              <View key={label} style={{gap: 10}}><T v="head" accessibilityRole="header">{label}</T>
+              <View key={label} style={{gap: 10}}><View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}><Icon name={icon} size={20} tint={c.rose} /><T v="head" accessibilityRole="header">{label}</T></View>
                 <View style={{flexDirection: 'row', flexWrap: 'wrap', margin: -4}}>
                   {inside.map(s => {
                     const on = value.time === s.time;

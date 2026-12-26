@@ -22,7 +22,7 @@ export function T({v = 'body', tint, style, ...rest}: TextProps & {v?: keyof typ
 export function Tap({style, children, ...rest}: Omit<PressableProps, 'style'> & {style?: StyleProp<ViewStyle>}) {
   return (
     <Pressable accessibilityRole="button" {...rest}
-      style={({pressed}) => [style, rest.disabled && {opacity: 0.45}, pressed && {opacity: 0.65, transform: [{scale: 0.985}]}]}>
+      style={({pressed}) => [style, rest.disabled && {opacity: 0.45}, pressed && {opacity: 0.8, transform: [{scale: 0.97}]}]}>
       {children}
     </Pressable>
   );
@@ -125,7 +125,7 @@ export function Photo({uri, style, label}: {uri?: string | null; style?: StylePr
   return (
     <View style={[{backgroundColor: c.tint, overflow: 'hidden', alignItems: 'center', justifyContent: 'center'}, style]}>
       {uri ? <Image source={{uri}} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityLabel={label} recyclingKey={uri} />
-        : <Image source={require('@assets/logo.png')} style={{width: '45%', height: '45%', opacity: 0.6}} contentFit="contain" accessible={false} />}
+        : <Image source={require('@assets/mark.png')} style={{width: '42%', height: '42%', opacity: 0.45}} tintColor={c.rose} contentFit="contain" accessible={false} />}
     </View>
   );
 }
@@ -136,6 +136,29 @@ export function Avatar({name, uri, size, on}: {name?: string; uri?: string | nul
     <View style={{width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center', borderWidth: on === undefined ? 0 : 2, borderColor: on ? c.rose : 'transparent'}}>
       {uri ? <Image source={{uri}} style={StyleSheet.absoluteFill} contentFit="cover" /> : letters
         ? <Text allowFontScaling={false} style={{fontFamily: font.serif, fontSize: size * 0.36, color: c.rose}}>{letters}</Text> : <Icon name="person" size={size * 0.45} tint={c.rose} />}
+    </View>
+  );
+}
+
+/** A section title with an optional way to see more. */
+export function Section({title, action, icon, onPress}: {title: string; action?: string; icon?: IconName; onPress?: () => void}) {
+  const c = useColors();
+  return (
+    <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: edge}}>
+      <T v="title" accessibilityRole="header" numberOfLines={1} style={{flex: 1}}>{title}</T>
+      {action && onPress && <Tap hitSlop={8} accessibilityLabel={`${action}, ${title}`} onPress={onPress} style={{minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6}}>
+        <T tint={c.rose} style={{fontFamily: font.semi, fontSize: 15}}>{action}</T><Icon name={icon ?? 'next'} size={18} tint={c.rose} />
+      </Tap>}
+    </View>
+  );
+}
+/** Looks like a button inside a card that is itself the button. */
+export function Pill({label, light, icon}: {label: string; light?: boolean; icon?: IconName}) {
+  const c = useColors();
+  return (
+    <View style={{alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 20, minHeight: 36, paddingHorizontal: 16, backgroundColor: light ? '#FFF9FA' : c.rose}}>
+      <T v="small" tint={light ? '#B01A48' : c.onRose} maxFontSizeMultiplier={1.2} style={{fontFamily: font.semi, fontSize: 15}}>{label}</T>
+      {icon && <Icon name={icon} size={16} tint={light ? '#B01A48' : c.onRose} />}
     </View>
   );
 }
@@ -163,8 +186,8 @@ export function usePull(reload: () => Promise<unknown>): ReactElement<any> {
 }
 
 const s = StyleSheet.create({
-  button: {minHeight: 54, borderRadius: 16, borderCurve: 'continuous', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 18},
-  smallButton: {minHeight: 44, borderRadius: 12, paddingHorizontal: 16},
+  button: {minHeight: 54, borderRadius: 27, borderCurve: 'continuous', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 18},
+  smallButton: {minHeight: 44, borderRadius: 22, paddingHorizontal: 18},
   field: {minHeight: 54, borderRadius: 16, borderCurve: 'continuous', borderWidth: 1, flexDirection: 'row', alignItems: 'center'},
   input: {flex: 1, minWidth: 0, paddingHorizontal: 16, paddingVertical: 12, fontFamily: font.body, fontSize: 17},
   chip: {minHeight: 44, borderRadius: 22, borderWidth: 1, paddingHorizontal: 16, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center'},

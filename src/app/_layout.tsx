@@ -1,4 +1,5 @@
 import {DMSerifDisplay_400Regular} from '@expo-google-fonts/dm-serif-display/400Regular';
+import {DMSerifDisplay_400Regular_Italic} from '@expo-google-fonts/dm-serif-display/400Regular_Italic';
 import {Figtree_400Regular} from '@expo-google-fonts/figtree/400Regular';
 import {Figtree_500Medium} from '@expo-google-fonts/figtree/500Medium';
 import {Figtree_600SemiBold} from '@expo-google-fonts/figtree/600SemiBold';
@@ -13,6 +14,7 @@ import {AppState, Platform} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {KeyboardProvider} from 'react-native-keyboard-controller';
 import {useAppearance} from '@/lib/appearance';
+import {usePrefs} from '@/lib/prefs';
 import {client} from '@/lib/queries';
 import {font, useColors, useDark} from '@/ui/theme';
 
@@ -23,6 +25,8 @@ const sheet = {presentation: 'formSheet', headerShown: false, sheetAllowedDetent
 const routes: Record<string, ComponentProps<typeof Stack.Screen>['options']> = {
   '(tabs)': {headerShown: false, title: 'SalonGo'},
   '+not-found': {title: ''},
+  welcome: {headerShown: false, gestureEnabled: false, animation: 'fade'},
+  map: {headerShown: false},
   'sign-in': {presentation: 'modal', headerShown: false},
   place: {...sheet, sheetAllowedDetents: [0.6, 1]},
   filters: {...sheet, sheetAllowedDetents: [0.8, 1]},
@@ -38,7 +42,6 @@ const routes: Record<string, ComponentProps<typeof Stack.Screen>['options']> = {
   'booking/rate': {title: 'Your visit', presentation: 'modal'},
   'account/edit': {title: 'Your details'},
   'account/email': {title: 'Confirm your email'},
-  'account/saved': {title: 'Saved salons'},
   'account/notes': {title: 'Notifications'},
   'account/appearance': sheet,
   'account/help': {title: 'Help'},
@@ -51,9 +54,10 @@ const routes: Record<string, ComponentProps<typeof Stack.Screen>['options']> = {
 export const unstable_settings = {initialRouteName: '(tabs)'};
 
 export default function Layout() {
-  const [loaded, failed] = useFonts({DMSerifDisplay_400Regular, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold});
+  const [loaded, failed] = useFonts({DMSerifDisplay_400Regular, DMSerifDisplay_400Regular_Italic, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold});
   const themed = useAppearance();
-  const ready = (loaded || !!failed) && themed;
+  const remembered = usePrefs();
+  const ready = (loaded || !!failed) && themed && remembered;
   const c = useColors();
   const dark = useDark();
   useEffect(() => {if (ready) SplashScreen.hideAsync().catch(() => {});}, [ready]);

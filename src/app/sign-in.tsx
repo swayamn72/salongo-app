@@ -1,5 +1,4 @@
 import {useMutation} from '@tanstack/react-query';
-import {Image} from 'expo-image';
 import {router, useLocalSearchParams, type Href} from 'expo-router';
 import {useEffect, useRef, useState, type ComponentRef} from 'react';
 import {Platform, TextInput, View} from 'react-native';
@@ -8,6 +7,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {message, post} from '@/lib/api';
 import {haptic} from '@/lib/haptics';
 import {signedIn} from '@/lib/queries';
+import {Badge} from '@/ui/Brand';
 import {Icon} from '@/ui/Icon';
 import {Button, Field, Problem, T, Tap} from '@/ui/kit';
 import {font, useColors} from '@/ui/theme';
@@ -69,7 +69,7 @@ export default function SignIn() {
     <View style={{flex: 1, backgroundColor: c.bg}}>
       <KeyboardAwareScrollView bottomOffset={90} keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow: 1, paddingHorizontal: 24, paddingTop: Math.max(top, 16) + 48, paddingBottom: bottom + 20, gap: 20}}>
         <View style={{alignItems: 'center', gap: 10, paddingBottom: 6}}>
-          <Image source={require('@assets/logo.png')} style={{width: 116, height: 116}} contentFit="contain" accessibilityLabel="SalonGo" />
+          <Badge size={92} />
           <T v="display" accessibilityRole="header" style={{textAlign: 'center'}}>{step === 'who' ? 'Welcome to SalonGo' : step === 'name' ? 'What is your name?' : 'Enter the code'}</T>
           <T tint={c.muted} style={{textAlign: 'center'}}>{step === 'who' ? 'Book trusted salons near you' : step === 'name' ? 'The salon will use it to greet you.' : `Sent to ${by === 'phone' ? `+91 ${phone.slice(0, 5)} ${phone.slice(5)}` : email.trim()}`}</T>
         </View>

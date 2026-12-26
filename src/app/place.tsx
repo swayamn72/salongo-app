@@ -1,8 +1,8 @@
-import * as Location from 'expo-location';
 import {router} from 'expo-router';
 import {useState} from 'react';
 import {Linking, ScrollView, View} from 'react-native';
-import {client, place, useCities, type Place} from '@/lib/queries';
+import {locate, setPlace} from '@/lib/prefs';
+import {place, useCities, type Place} from '@/lib/queries';
 import {Icon} from '@/ui/Icon';
 import {Bone, Button, Problem, T, Tap} from '@/ui/kit';
 import {useColors} from '@/ui/theme';
@@ -14,33 +14,20 @@ export default function PlaceSheet() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [blocked, setBlocked] = useState(false);
-  const choose = (next: Place) => {
-    place.set(next);
-    client.invalidateQueries({queryKey: ['salons']});
-    router.back();
-  };
-  const locate = async () => {
+  const choose = (next: Place) => {setPlace(next); router.back();};
+  const here = async () => {
     setBusy(true);
     setProblem('');
-    try {
-      const {granted, canAskAgain} = await Location.requestForegroundPermissionsAsync();
-      if (!granted) {
-        setBlocked(!canAskAgain);
-        setProblem('Location is off for SalonGo. You can still pick a city below.');
-        return;
-      }
-      const {coords} = await Location.getCurrentPositionAsync({accuracy: Location.Accuracy.Balanced});
-      const [found] = await Location.reverseGeocodeAsync(coords).catch(() => []);
-      const label = [found?.district || found?.subregion, found?.city].filter((x, i, all) => x && all.indexOf(x) === i).join(', ') || 'Near you';
-      choose({label, lat: Number(coords.latitude.toFixed(3)), lng: Number(coords.longitude.toFixed(3))});
-    } catch {
-      setProblem('Your location could not be found. Please pick a city.');
-    } finally {setBusy(false);}
+    const result = await locate();
+    setBusy(false);
+    setBlocked(!!result.blocked);
+    if (result.problem) setProblem(result.problem);
+    else router.back();
   };
   return (
     <ScrollView contentContainerStyle={{padding: 22, paddingTop: 30, gap: 14}}>
       <T v="title" accessibilityRole="header">Where are you looking?</T>
-      <Button title="Use my location" icon="target" busy={busy} onPress={locate} />
+      <Button title="Use my location" icon="target" busy={busy} onPress={here} />
       <Problem text={problem} />
       {blocked && <Button kind="outline" small title="Open settings" onPress={() => Linking.openSettings()} />}
       <View>

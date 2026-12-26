@@ -3,7 +3,8 @@ appId: in.mysalongo.app
 ---
 - addMedia: ["../sample/2.jpg"]
 - launchApp: {stopApp: true}
-- extendedWaitUntil: {visible: "Try a hairstyle on your photo", timeout: 60000}
+- extendedWaitUntil: {visible: "Book your next.*", timeout: 60000}
+- scrollUntilVisible: {element: "Try a hairstyle on your photo", direction: DOWN, centerElement: true}
 - tapOn: "Try a hairstyle on your photo"
 - extendedWaitUntil: {visible: "Choose from my photos", timeout: 15000}
 - takeScreenshot: 14-try-on
@@ -20,7 +21,7 @@ appId: in.mysalongo.app
 - extendedWaitUntil: {visible: "Find a hair salon", timeout: 30000}
 - takeScreenshot: 16-look
 - launchApp: {stopApp: true}
-- extendedWaitUntil: {visible: "Stillwater Spa.*", timeout: 60000}
+- extendedWaitUntil: {visible: "Book your next.*", timeout: 60000}
 - tapOn: {text: "Profile.*", index: 0}
 - tapOn: "Riya Sen.*"
 - extendedWaitUntil: {visible: "Change photo", timeout: 15000}

@@ -12,7 +12,7 @@ await test(async () => {
     await page.waitForURL(/booking\/past/); await page.goto(origin + '/salon/glow'); await press(page, 'Reviews', 'tab'); await see(page, 'Neat work');
   });
   await step('profile', () => open('/profile', 'Riya Sen', '45-profile'));
-  await step('saved', () => open('/account/saved', 'Stillwater Spa', '46-saved'));
+  await step('saved', () => open('/saved', 'Stillwater Spa', '46-saved'));
   await step('notifications', () => open('/account/notes', 'Refund sent', '47-notes'));
   await step('edit', () => open('/account/edit', 'First name', '48-edit'));
   await step('profile photo', async () => {

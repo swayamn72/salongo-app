@@ -27,7 +27,7 @@ export default function Profile() {
           {me.data ? <><T v="display" accessibilityRole="header" style={{textAlign: 'center', marginTop: 8}}>{me.data.name}</T><T tint={c.muted}>{phoneText(me.data.phone)}</T></> : <Bone height={40} style={{width: 180, marginTop: 10}} />}
           <T tint={c.rose} style={{fontFamily: font.semi, marginTop: 4}}>Edit</T>
         </Tap>}
-        {signed && <Card style={{paddingVertical: 2}}><Row icon="heart" title="Saved salons" onPress={() => router.push('/account/saved')} /><Row icon="card" title="Memberships" last onPress={() => router.push('/membership')} /></Card>}
+        {signed && <Card style={{paddingVertical: 2}}><Row icon="heart" title="Saved salons" onPress={() => router.push('/saved')} /><Row icon="card" title="Memberships" last onPress={() => router.push('/membership')} /></Card>}
         <Card style={{paddingVertical: 2}}>
           {signed && <Row icon="bell" title="Notifications" value={unread ? `${unread} new` : undefined} onPress={() => router.push('/account/notes')} />}
           <Row icon="contrast" title="Appearance" value={mode[0].toUpperCase() + mode.slice(1)} last onPress={() => router.push('/account/appearance')} />

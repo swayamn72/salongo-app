@@ -1,6 +1,7 @@
-import {QueryClient, useInfiniteQuery, useMutation, useQuery} from '@tanstack/react-query';
+import {QueryClient, useInfiniteQuery, useMutation, useQueries, useQuery} from '@tanstack/react-query';
 import {router} from 'expo-router';
 import {ApiError, call, get, post, query, session, setToken} from './api';
+import {cover} from './format';
 import {haptic} from './haptics';
 import {store} from './store';
 import type {Booking, Looks, Me, Membership, Note, Review, Salon} from './types';
@@ -63,6 +64,12 @@ export const useMemberships = () => useQuery({queryKey: ['memberships'], enabled
 export const useNotes = () => useQuery({queryKey: ['notes'], enabled: useSignedIn(), queryFn: () => get<Note[]>('/api/user/notifications')});
 export const useLooks = () => useQuery({queryKey: ['looks', useSignedIn()], queryFn: () => get<Looks>('/api/user/try-on')});
 export const useSaved = () => useQuery({queryKey: ['saved'], enabled: useSignedIn(), queryFn: () => get<Salon[]>('/api/user/wishlist')});
+
+/** Bookings carry no photo, so it comes from the salon. */
+export function useCovers(ids: string[]) {
+  const all = useQueries({queries: ids.map(id => ({queryKey: ['cover', id], staleTime: 3600000, retry: false, queryFn: () => get<Salon>(`/api/user/salons/${id}`).then(s => cover(s) ?? '')}))});
+  return new Map(ids.map((id, i) => [id, all[i]?.data]));
+}
 
 export const refreshBookings = () => Promise.all([
   client.invalidateQueries({queryKey: ['bookings']}), client.invalidateQueries({queryKey: ['booking']}),

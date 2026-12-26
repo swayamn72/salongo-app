@@ -2,8 +2,32 @@
 appId: in.mysalongo.app
 ---
 - launchApp: {clearState: true, clearKeychain: true}
-- extendedWaitUntil: {visible: "Stillwater Spa.*", timeout: 60000}
+- extendedWaitUntil: {visible: "Get started", timeout: 60000}
+- waitForAnimationToEnd
+- takeScreenshot: 00-welcome
+- tapOn: "Get started"
+- tapOn: "Hair"
+- takeScreenshot: 00-likes
+- tapOn: "Continue"
+- extendedWaitUntil: {visible: "Use my location", timeout: 10000}
+- waitForAnimationToEnd
+- takeScreenshot: 00-place
+- tapOn: "Choose a city"
+- extendedWaitUntil: {visible: "Hyderabad", timeout: 15000}
+- tapOn: "Hyderabad"
+- extendedWaitUntil: {visible: "Book your next.*", timeout: 20000}
+- waitForAnimationToEnd
 - takeScreenshot: 01-home
+- scrollUntilVisible: {element: "Map, .*", direction: DOWN, centerElement: true}
+- takeScreenshot: 01-home-lower
+- tapOn: "Map, .*"
+- extendedWaitUntil: {visible: "Offers only", timeout: 15000}
+- waitForAnimationToEnd
+- takeScreenshot: 01-map
+- tapOn: "Back"
+- extendedWaitUntil: {visible: "Explore.*", timeout: 10000}
+- tapOn: {text: "Explore.*", index: 0}
+- extendedWaitUntil: {visible: ".* salons", timeout: 15000}
 - scrollUntilVisible: {element: "Brass & Blade.*", direction: DOWN, centerElement: true}
 - tapOn: "Brass & Blade.*"
 - extendedWaitUntil: {visible: "Reviews", timeout: 20000}

@@ -6,7 +6,7 @@ export type Chair = {chairNumber: number | string; barberName: string; experienc
 export type Salon = {
   id: string; name: string; shopName: string; slug: string; about?: string; address?: string; area?: string; city?: string; pincode?: string;
   latitude?: number | null; longitude?: number | null; distanceKm?: number; images?: string[]; imageTags?: string[]; heroImageIndex?: number;
-  amenities?: {name: string}[]; minPrice?: number; averageRating?: number; reviewCount?: number; weeklyOff?: string[]; chairs?: Chair[];
+  amenities?: {name: string}[]; minPrice?: number; serviceCategories?: string[]; averageRating?: number; reviewCount?: number; weeklyOff?: string[]; chairs?: Chair[];
   workingHours?: {from: string; to: string}; activeDiscount?: Discount | null; activeDiscounts?: Discount[];
   services?: Service[]; combos?: Combo[]; categories?: {name: string; gender: string; order: number}[]; reviews?: Review[]; phone?: string;
 };

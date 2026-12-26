@@ -7,7 +7,7 @@ import {Icon} from '@/ui/Icon';
 import {T, Tap} from '@/ui/kit';
 import {useColors} from '@/ui/theme';
 
-const options: [Look, string, string][] = [['automatic', 'Automatic', 'Follows your phone'], ['light', 'Light', 'Ivory and rose'], ['dark', 'Dark', 'Easier on the eyes at night']];
+const options: [Look, string, string][] = [['automatic', 'Automatic', 'Follows your phone'], ['light', 'Light', 'Soft pink'], ['dark', 'Dark', 'Deep wine, easier on the eyes at night']];
 export default function AppearanceSheet() {
   const c = useColors();
   const {bottom} = useSafeAreaInsets();
