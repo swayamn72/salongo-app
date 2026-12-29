@@ -12,6 +12,7 @@ import type {Booking} from '@/lib/types';
 import {Float} from './Glass';
 import {Icon} from './Icon';
 import {Photo, T, Tap} from './kit';
+import {move} from './motion';
 import {edge, font, useColors} from './theme';
 
 /** Crossing a booking off hides it until its time or status changes. */
@@ -43,7 +44,7 @@ export function Visit() {
   const who = `${b.salonName}, ${professional(b)}`;
   // On iPhone the page runs under the tab bar, and the tab's own inset includes that bar. Elsewhere the page already ends above it.
   return (
-    <Animated.View key={b.id} entering={FadeInDown.duration(350)} exiting={FadeOutDown.duration(200)} style={{position: 'absolute', left: edge - 4, right: edge - 4, bottom: (Platform.OS === 'ios' ? bottom : 0) + 10}}>
+    <Animated.View key={b.id} entering={move(FadeInDown.duration(350))} exiting={move(FadeOutDown.duration(200))} style={{position: 'absolute', left: edge - 4, right: edge - 4, bottom: (Platform.OS === 'ios' ? bottom : 0) + 10}}>
       <Float>
         <View style={{flexDirection: 'row', alignItems: 'center', paddingRight: 6}}>
           <Tap accessibilityLabel={`${pay ? 'Finish paying' : 'Your booking'}, ${who}, ${first}`} onPress={() => router.push({pathname: pay ? '/pay/[id]' : '/booking/[id]', params: {id: b.id}})}

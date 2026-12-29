@@ -15,6 +15,7 @@ import {Icon} from '@/ui/Icon';
 import {Bone, Failed, Notice, Section, T, Tap, usePull} from '@/ui/kit';
 import {BookAgain, OfferBanner, SalonCard, visited} from '@/ui/salons';
 import {Visit} from '@/ui/Visit';
+import {move} from '@/ui/motion';
 import {edge, font, useColors} from '@/ui/theme';
 
 const seeAll = (next = {}) => {filters.set(next); text.set(''); router.navigate('/search');};
@@ -106,7 +107,7 @@ export default function Home() {
             ))}
           </View>
         </View>
-        {best.isPending ? <Bone height={186} style={{marginHorizontal: edge, borderRadius: 26}} /> : offers.length > 0 && <Animated.View entering={FadeInDown.duration(350)}><Offers key={offers.map(s => s.id).join()} salons={offers} near={!!(at.lat || at.city)} /></Animated.View>}
+        {best.isPending ? <Bone height={186} style={{marginHorizontal: edge, borderRadius: 26}} /> : offers.length > 0 && <Animated.View entering={move(FadeInDown.duration(350))}><Offers key={offers.map(s => s.id).join()} salons={offers} near={!!(at.lat || at.city)} /></Animated.View>}
         <View style={{gap: 12}}>
           <Section title={at.lat ? 'Nearby salons' : at.city ? `Salons in ${at.city}` : 'Popular salons'} action="Map" icon="map" onPress={() => router.push('/map')} />
           {near.isPending ? <View style={{paddingHorizontal: edge}}><Bone height={300} /></View> : near.isError ? <Failed error={near.error} retry={near.refetch} />
