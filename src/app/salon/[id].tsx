@@ -2,6 +2,7 @@ import {router, Stack, useLocalSearchParams} from 'expo-router';
 import {useEffect, useState} from 'react';
 import {FlatList, Linking, Platform, ScrollView, Share, View, useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
 import {comboItem, draft, serviceItem, toggleItem, total, type Item} from '@/lib/draft';
 import {ago, clock, minutes, openLine, place, rupees} from '@/lib/format';
 import {haptic} from '@/lib/haptics';
@@ -125,6 +126,8 @@ export default function SalonScreen() {
   const items = d?.salonId === id ? d.items : [];
   const [tab, setTab] = useState<(typeof tabs)[number][0]>('Services');
   const [photo, setPhoto] = useState(0);
+  // Once the photo has scrolled away, the clock and buttons need something plain behind them.
+  const [past, setPast] = useState(false);
   useEffect(() => {
     // Opened from "Book again": the same services are chosen, at today's prices.
     if (!salon || !again || draft.get()?.salonId === salon.id) return;
@@ -138,13 +141,15 @@ export default function SalonScreen() {
   const next = () => router.push(signed ? '/book/time' : {pathname: '/sign-in', params: {next: '/book/time'}});
   return (
     <View style={{flex: 1}}>
-      <Stack.Screen options={{statusBarStyle: q.isError && !dark ? 'dark' : 'light'}} />
-      <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{paddingBottom: bottom + (items.length ? 130 : 40)}}>
+      <Stack.Screen options={{statusBarStyle: (q.isError || past) && !dark ? 'dark' : 'light'}} />
+      <ScrollView contentInsetAdjustmentBehavior="never" scrollEventThrottle={32} onScroll={e => setPast(e.nativeEvent.contentOffset.y > 304 - top - 56)} contentContainerStyle={{paddingBottom: bottom + (items.length ? 130 : 40)}}>
         {!q.isError && <View>
           <FlatList horizontal pagingEnabled showsHorizontalScrollIndicator={false} data={photos} keyExtractor={(_, i) => String(i)} style={{height: 330}}
             onMomentumScrollEnd={e => setPhoto(Math.round(e.nativeEvent.contentOffset.x / width))}
             renderItem={({item, index}) => <Photo uri={item} label={`${salon?.name ?? 'Salon'} photo ${index + 1}`} style={{width, height: 330}} />} />
-          <View style={{position: 'absolute', top: 0, left: 0, right: 0, height: top + 30, backgroundColor: 'rgba(27,18,35,0.25)'}} pointerEvents="none" />
+          <View style={{position: 'absolute', top: 0, left: 0, right: 0, height: top + 90}} pointerEvents="none"><Svg width="100%" height="100%">
+            <Defs><LinearGradient id="top" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#1B1223" stopOpacity={0.5} /><Stop offset="0.5" stopColor="#1B1223" stopOpacity={0.22} /><Stop offset="1" stopColor="#1B1223" stopOpacity={0} /></LinearGradient></Defs>
+            <Rect width="100%" height="100%" fill="url(#top)" /></Svg></View>
           {photos.length > 1 && <View pointerEvents="none" style={{position: 'absolute', bottom: 38, right: 14, backgroundColor: shade, borderRadius: 14, paddingHorizontal: 11, paddingVertical: 4}}><T v="small" tint="#fff">{photo + 1} of {photos.length}</T></View>}
         </View>}
         <View style={{marginTop: q.isError ? top + 50 : -26, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: c.bg, paddingHorizontal: edge, paddingTop: 22, gap: 16}}>
@@ -169,6 +174,7 @@ export default function SalonScreen() {
           </>}
         </View>
       </ScrollView>
+      {past && !q.isError && <View pointerEvents="none" style={{position: 'absolute', top: 0, left: 0, right: 0, height: top + 56, backgroundColor: c.solid, borderBottomWidth: 1, borderColor: c.line}} />}
       <View style={{position: 'absolute', top: top + 4, left: edge, right: edge, flexDirection: 'row', gap: 10}} pointerEvents="box-none">
         <Round icon="left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
         <View style={{flex: 1}} pointerEvents="none" />

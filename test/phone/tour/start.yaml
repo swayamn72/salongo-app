@@ -50,7 +50,8 @@ appId: in.mysalongo.app
 - scrollUntilVisible: {element: "Add a coupon", direction: DOWN}
 - tapOn: "Add a coupon"
 - extendedWaitUntil: {visible: "Apply", timeout: 10000}
-- tapOn: "Coupon code"
+# The label is not part of the box, so touch the box itself.
+- tapOn: {point: "50%,78%"}
 - inputText: "WELCOME10"
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 11-coupon

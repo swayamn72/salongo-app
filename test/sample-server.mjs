@@ -9,7 +9,7 @@ const shift = Math.round((Date.now() + 330 * 60000 - Date.parse(s.recorded)) / 8
 const fresh = text => text.replace(/\d{4}-\d\d-\d\d(?=["T])/g, d => new Date(Date.parse(d) + shift).toISOString().slice(0, 10));
 // One demo visit is always a little under an hour away, with its check-in code open.
 const soon = new Date((Math.floor(Date.now() / 900000) + 3) * 900000 + 330 * 60000).toISOString();
-const near = (key, value) => (value?.id === 'soon' && value.timeSlot ? {...value, date: soon.slice(0, 10), timeSlot: soon.slice(11, 16), otpUnlockAt: new Date(Date.now() - 60000).toISOString()} : value);
+const near = (key, value) => (value?.id === 'soon' && value.timeSlot ? {...value, date: soon.slice(0, 10), timeSlot: soon.slice(11, 16), otpUnlockAt: new Date(Date.now() - 60000).toISOString(), originalTotal: 1799, finalTotal: 1799, advanceAmount: 540, remainingAmount: 1259} : value);
 /** The demo list answers to the city and search box, like the real one. */
 const find = (all, q) => {
   const salons = all.data.salons.filter(x => (!q.get('city') || x.city === q.get('city')) && (!q.get('search') || JSON.stringify(x).toLowerCase().includes(q.get('search').toLowerCase())));
