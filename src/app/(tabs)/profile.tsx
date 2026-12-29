@@ -4,6 +4,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {TEST_BUILD} from '@/lib/api';
 import {look} from '@/lib/appearance';
 import {signOut, useMe, useNotes, useSignedIn} from '@/lib/queries';
+import {Page} from '@/ui/Glass';
 import {Avatar, Bone, Button, Card, Row, T, Tap} from '@/ui/kit';
 import {edge, font, useColors} from '@/ui/theme';
 
@@ -17,7 +18,7 @@ export default function Profile() {
   const mode = look.useValue();
   const web = (path: string) => Linking.openURL(`https://mysalongo.in${path}`);
   return (
-    <View style={{flex: 1, paddingTop: top, backgroundColor: c.bg}}>
+    <Page style={{paddingTop: top}}>
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{paddingHorizontal: edge, paddingTop: 20, paddingBottom: 110, gap: 16}}>
         {!signed ? <View style={{alignItems: 'center', gap: 10, paddingVertical: 14}}>
           <Avatar size={110} /><T v="display" accessibilityRole="header">Hello</T><T tint={c.muted} style={{textAlign: 'center'}}>Sign in to book, save salons and see your visits.</T>
@@ -25,7 +26,7 @@ export default function Profile() {
         </View> : <Tap accessibilityLabel={`${me.data?.name ?? ""} Edit your details`.trim()} onPress={() => router.push('/account/edit')} style={{alignItems: 'center', gap: 4, paddingBottom: 6}}>
           <Avatar size={122} name={me.data?.name} uri={me.data?.profilePicture} />
           {me.data ? <><T v="display" accessibilityRole="header" style={{textAlign: 'center', marginTop: 8}}>{me.data.name}</T><T tint={c.muted}>{phoneText(me.data.phone)}</T></> : <Bone height={40} style={{width: 180, marginTop: 10}} />}
-          <T tint={c.rose} style={{fontFamily: font.semi, marginTop: 4}}>Edit</T>
+          <T tint={c.accent} style={{fontFamily: font.semi, marginTop: 4}}>Edit</T>
         </Tap>}
         {signed && <Card style={{paddingVertical: 2}}><Row icon="heart" title="Saved salons" onPress={() => router.push('/saved')} /><Row icon="card" title="Memberships" last onPress={() => router.push('/membership')} /></Card>}
         <Card style={{paddingVertical: 2}}>
@@ -41,6 +42,6 @@ export default function Profile() {
         {TEST_BUILD && <Card style={{paddingVertical: 2}}><Row icon="server" title="Test server" last onPress={() => router.push('/account/server')} /></Card>}
         {signed && <Card style={{paddingVertical: 2}}><Tap accessibilityLabel="Sign out" onPress={signOut} style={{minHeight: 56, justifyContent: 'center'}}><T tint={c.bad} style={{fontFamily: font.semi}}>Sign out</T></Tap></Card>}
       </ScrollView>
-    </View>
+    </Page>
   );
 }

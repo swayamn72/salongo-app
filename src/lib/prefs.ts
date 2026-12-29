@@ -5,9 +5,11 @@ import {client, place, type Place} from './queries';
 import {store} from './store';
 
 /** What this phone remembers: the area, the services someone likes, and that the welcome was shown. */
-const KEYS = {place: 'salongo.place', picks: 'salongo.picks', welcomed: 'salongo.welcomed'};
+const KEYS = {place: 'salongo.place', picks: 'salongo.picks', welcomed: 'salongo.welcomed', hidden: 'salongo.hidden'};
 export const picks = store<string[]>([]);
 export const welcomed = store(false);
+/** Bookings crossed off the home screen. */
+export const hidden = store<string[]>([]);
 const save = (key: string, value: unknown) => {AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});};
 
 export function setPlace(next: Place) {
@@ -16,6 +18,7 @@ export function setPlace(next: Place) {
   client.invalidateQueries({queryKey: ['salons']});
 }
 export const setPicks = (next: string[]) => {picks.set(next); save(KEYS.picks, next);};
+export const hide = (key: string) => {hidden.set([...hidden.get(), key].slice(-20)); save(KEYS.hidden, hidden.get());};
 export const setWelcomed = () => {welcomed.set(true); save(KEYS.welcomed, true);};
 
 const find = async (): Promise<Place> => {
@@ -44,10 +47,11 @@ export function usePrefs() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     (async () => {
-      const [at, liked, seen] = await Promise.all([read<Place>(KEYS.place), read<string[]>(KEYS.picks), read<boolean>(KEYS.welcomed)]);
+      const [at, liked, seen, off] = await Promise.all([read<Place>(KEYS.place), read<string[]>(KEYS.picks), read<boolean>(KEYS.welcomed), read<string[]>(KEYS.hidden)]);
       if (at?.label) place.set(at);
       if (Array.isArray(liked)) picks.set(liked);
       if (seen) welcomed.set(true);
+      if (Array.isArray(off)) hidden.set(off);
       setReady(true);
       // Someone who uses their location may have moved since last time. Never asks here.
       if (at?.lat && (await Location.getForegroundPermissionsAsync()).granted) {

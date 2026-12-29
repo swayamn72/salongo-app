@@ -6,12 +6,12 @@ import {
 } from 'react-native';
 import {haptic} from '@/lib/haptics';
 import {Icon, type IconName} from './Icon';
-import {edge, font, useColors, useDark} from './theme';
+import {edge, font, offer, useColors, useDark} from './theme';
 
 const sizes = {
   body: {fontFamily: font.body, fontSize: 16, lineHeight: 22}, small: {fontFamily: font.body, fontSize: 14, lineHeight: 19},
   strong: {fontFamily: font.semi, fontSize: 16, lineHeight: 22}, head: {fontFamily: font.bold, fontSize: 18, lineHeight: 24},
-  name: {fontFamily: font.serif, fontSize: 20, lineHeight: 26}, title: {fontFamily: font.serif, fontSize: 27, lineHeight: 33}, display: {fontFamily: font.serif, fontSize: 34, lineHeight: 41},
+  name: {fontFamily: font.bold, fontSize: 20, lineHeight: 26}, title: {fontFamily: font.bold, fontSize: 27, lineHeight: 33}, display: {fontFamily: font.bold, fontSize: 34, lineHeight: 41},
 } as const;
 export function T({v = 'body', tint, style, ...rest}: TextProps & {v?: keyof typeof sizes; tint?: string}) {
   const c = useColors();
@@ -32,10 +32,10 @@ export function Button({title, kind = 'main', busy, icon, onPress, disabled, sty
   title: string; kind?: 'main' | 'outline' | 'text' | 'danger'; busy?: boolean; icon?: IconName; onPress: () => void; disabled?: boolean; style?: StyleProp<ViewStyle>; small?: boolean;
 }) {
   const c = useColors();
-  const ink = kind === 'main' ? c.onRose : kind === 'danger' ? c.bad : kind === 'text' ? c.rose : c.text;
+  const ink = kind === 'main' ? c.onCta : kind === 'danger' ? c.bad : kind === 'text' ? c.accent : c.text;
   return (
     <Tap accessibilityLabel={title} accessibilityState={{busy, disabled}} disabled={disabled || busy} onPress={() => {haptic.tap(); onPress();}}
-      style={[s.button, small && s.smallButton, kind === 'main' && {backgroundColor: c.rose}, kind === 'outline' && {borderWidth: 1, borderColor: c.field, backgroundColor: c.card}, style]}>
+      style={[s.button, small && s.smallButton, kind === 'main' && {backgroundColor: c.cta}, kind === 'outline' && {borderWidth: 1, borderColor: c.field, backgroundColor: c.card}, style]}>
       {busy ? <ActivityIndicator color={ink} /> : <>
         {icon && <Icon name={icon} size={20} tint={ink} />}
         <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={{fontFamily: font.semi, fontSize: small ? 15 : 17, color: ink}}>{title}</Text>
@@ -51,9 +51,9 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
   return (
     <View style={{gap: 6}}>
       <T v="small" style={{fontFamily: font.medium}}>{label}</T>
-      <View style={[s.field, {backgroundColor: c.card, borderColor: focus ? c.rose : c.field}]}>
+      <View style={[s.field, {backgroundColor: c.card, borderColor: focus ? c.accent : c.field}]}>
         {before && <T style={{paddingLeft: 16, paddingRight: 12, borderRightWidth: StyleSheet.hairlineWidth, borderColor: c.field}}>{before}</T>}
-        <TextInput ref={ref} accessibilityLabel={label} placeholderTextColor={c.faint} keyboardAppearance={dark ? 'dark' : 'light'} selectionColor={c.rose} maxFontSizeMultiplier={1.3} {...rest}
+        <TextInput ref={ref} accessibilityLabel={label} placeholderTextColor={c.faint} keyboardAppearance={dark ? 'dark' : 'light'} selectionColor={c.accent} maxFontSizeMultiplier={1.3} {...rest}
           onFocus={e => {setFocus(true); rest.onFocus?.(e);}} onBlur={e => {setFocus(false); rest.onBlur?.(e);}} style={[s.input, {color: c.text}, style]} />
       </View>
     </View>
@@ -62,10 +62,10 @@ export const Field = forwardRef<ComponentRef<typeof TextInput>, TextInputProps &
 
 export function Chip({on, label, icon, onPress, disabled, style}: {on?: boolean; label: string; icon?: IconName; onPress: () => void; disabled?: boolean; style?: StyleProp<ViewStyle>}) {
   const c = useColors();
-  const ink = on ? c.onRose : c.text;
+  const ink = on ? c.onAccent : c.text;
   return (
     <Tap accessibilityLabel={label} accessibilityState={{selected: !!on, disabled}} disabled={disabled} onPress={() => {haptic.select(); onPress();}}
-      style={[s.chip, {borderColor: on ? c.rose : c.line, backgroundColor: on ? c.rose : c.card}, style]}>
+      style={[s.chip, {borderColor: on ? c.accent : c.line, backgroundColor: on ? c.accent : c.card}, style]}>
       {icon && <Icon name={icon} size={18} tint={ink} />}
       <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={{fontFamily: font.medium, fontSize: 15, color: ink}}>{label}</Text>
     </Tap>
@@ -104,7 +104,7 @@ export function Problem({text}: {text?: string | null}) {
 }
 export function Bone({height, style}: {height: number; style?: StyleProp<ViewStyle>}) {
   const c = useColors();
-  return <View accessibilityLabel="Loading" style={[{height, borderRadius: 16, backgroundColor: c.line, opacity: 0.6}, style]} />;
+  return <View accessibilityLabel="Loading" style={[{height, borderRadius: 16, backgroundColor: c.tint}, style]} />;
 }
 export function Rating({value, count, size = 15}: {value?: number; count?: number; size?: number}) {
   const c = useColors();
@@ -125,7 +125,7 @@ export function Photo({uri, style, label}: {uri?: string | null; style?: StylePr
   return (
     <View style={[{backgroundColor: c.tint, overflow: 'hidden', alignItems: 'center', justifyContent: 'center'}, style]}>
       {uri ? <Image source={{uri}} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityLabel={label} recyclingKey={uri} />
-        : <Image source={require('@assets/mark.png')} style={{width: '42%', height: '42%', opacity: 0.45}} tintColor={c.rose} contentFit="contain" accessible={false} />}
+        : <Image source={require('@assets/mark.png')} style={{width: '42%', height: '42%', opacity: 0.45}} tintColor={c.accent} contentFit="contain" accessible={false} />}
     </View>
   );
 }
@@ -133,9 +133,9 @@ export function Avatar({name, uri, size, on}: {name?: string; uri?: string | nul
   const c = useColors();
   const letters = (name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
   return (
-    <View style={{width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center', borderWidth: on === undefined ? 0 : 2, borderColor: on ? c.rose : 'transparent'}}>
+    <View style={{width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center', borderWidth: on === undefined ? 0 : 2, borderColor: on ? c.accent : 'transparent'}}>
       {uri ? <Image source={{uri}} style={StyleSheet.absoluteFill} contentFit="cover" /> : letters
-        ? <Text allowFontScaling={false} style={{fontFamily: font.serif, fontSize: size * 0.36, color: c.rose}}>{letters}</Text> : <Icon name="person" size={size * 0.45} tint={c.rose} />}
+        ? <Text allowFontScaling={false} style={{fontFamily: font.bold, fontSize: size * 0.36, color: c.accent}}>{letters}</Text> : <Icon name="person" size={size * 0.45} tint={c.accent} />}
     </View>
   );
 }
@@ -147,18 +147,18 @@ export function Section({title, action, icon, onPress}: {title: string; action?:
     <View style={{flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: edge}}>
       <T v="title" accessibilityRole="header" numberOfLines={1} style={{flex: 1}}>{title}</T>
       {action && onPress && <Tap hitSlop={8} accessibilityLabel={`${action}, ${title}`} onPress={onPress} style={{minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6}}>
-        <T tint={c.rose} style={{fontFamily: font.semi, fontSize: 15}}>{action}</T><Icon name={icon ?? 'next'} size={18} tint={c.rose} />
+        <T tint={c.accent} style={{fontFamily: font.semi, fontSize: 15}}>{action}</T><Icon name={icon ?? 'next'} size={18} tint={c.accent} />
       </Tap>}
     </View>
   );
 }
 /** Looks like a button inside a card that is itself the button. */
-export function Pill({label, light, icon}: {label: string; light?: boolean; icon?: IconName}) {
+export function Pill({label, dark, icon}: {label: string; dark?: boolean; icon?: IconName}) {
   const c = useColors();
   return (
-    <View style={{alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 20, minHeight: 36, paddingHorizontal: 16, backgroundColor: light ? '#FFF9FA' : c.rose}}>
-      <T v="small" tint={light ? '#B01A48' : c.onRose} maxFontSizeMultiplier={1.2} style={{fontFamily: font.semi, fontSize: 15}}>{label}</T>
-      {icon && <Icon name={icon} size={16} tint={light ? '#B01A48' : c.onRose} />}
+    <View style={{alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 20, minHeight: 36, paddingHorizontal: 16, backgroundColor: dark ? offer.ink : c.cta}}>
+      <T v="small" tint={dark ? '#FFFFFF' : c.onCta} maxFontSizeMultiplier={1.2} style={{fontFamily: font.semi, fontSize: 15}}>{label}</T>
+      {icon && <Icon name={icon} size={16} tint={dark ? '#FFFFFF' : c.onCta} />}
     </View>
   );
 }
@@ -168,7 +168,7 @@ export function Notice({icon = 'info', title, text, action, onPress}: {icon?: Ic
   const c = useColors();
   return (
     <View style={{alignItems: 'center', gap: 8, paddingVertical: 56, paddingHorizontal: 24}}>
-      <View style={{width: 72, height: 72, borderRadius: 36, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center', marginBottom: 8}}><Icon name={icon} size={32} tint={c.rose} /></View>
+      <View style={{width: 72, height: 72, borderRadius: 36, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center', marginBottom: 8}}><Icon name={icon} size={32} tint={c.accent} /></View>
       <T v="title" style={{textAlign: 'center'}}>{title}</T>
       {text && <T tint={c.muted} style={{textAlign: 'center'}}>{text}</T>}
       {action && onPress && <Button title={action} onPress={onPress} style={{marginTop: 14, paddingHorizontal: 30}} />}
@@ -182,7 +182,7 @@ export const Failed = ({error, retry}: {error: unknown; retry: () => void}) =>
 export function usePull(reload: () => Promise<unknown>): ReactElement<any> {
   const c = useColors();
   const [on, setOn] = useState(false);
-  return <RefreshControl refreshing={on} onRefresh={() => {setOn(true); reload().finally(() => setOn(false));}} tintColor={c.rose} colors={[c.rose]} progressBackgroundColor={c.card} />;
+  return <RefreshControl refreshing={on} onRefresh={() => {setOn(true); reload().finally(() => setOn(false));}} tintColor={c.accent} colors={[c.accent]} progressBackgroundColor={c.solid} />;
 }
 
 const s = StyleSheet.create({
@@ -191,7 +191,7 @@ const s = StyleSheet.create({
   field: {minHeight: 54, borderRadius: 16, borderCurve: 'continuous', borderWidth: 1, flexDirection: 'row', alignItems: 'center'},
   input: {flex: 1, minWidth: 0, paddingHorizontal: 16, paddingVertical: 12, fontFamily: font.body, fontSize: 17},
   chip: {minHeight: 44, borderRadius: 22, borderWidth: 1, paddingHorizontal: 16, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center'},
-  card: {borderRadius: 20, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, padding: 16},
+  card: {borderRadius: 24, borderCurve: 'continuous', borderWidth: 1, padding: 16},
   row: {minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 14},
 });
 export {edge};

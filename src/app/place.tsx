@@ -33,7 +33,7 @@ export default function PlaceSheet() {
       <View>
         {[{label: 'All areas'} as Place, ...(cities.data ?? []).map(city => ({label: city, city}))].map(p => (
           <Tap key={p.label} accessibilityLabel={p.label} accessibilityState={{selected: at.label === p.label}} onPress={() => choose(p)} style={{minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderColor: c.line}}>
-            <Icon name="pin" size={20} tint={c.muted} /><T style={{flex: 1}}>{p.label}</T>{at.label === p.label && <Icon name="check" tint={c.rose} />}
+            <Icon name="pin" size={20} tint={c.muted} /><T style={{flex: 1}}>{p.label}</T>{at.label === p.label && <Icon name="check" tint={c.accent} />}
           </Tap>
         ))}
         {cities.isPending && <Bone height={54} style={{marginTop: 8}} />}

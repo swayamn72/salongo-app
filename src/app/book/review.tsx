@@ -76,9 +76,9 @@ export default function Review() {
       </Card>
       {!member && !waiting && <Tap accessibilityLabel={off ? 'Remove coupon' : 'Add a coupon'} onPress={() => (off ? coupon.set(null) : router.push('/book/coupon'))}
         style={{minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, borderRadius: 18, borderCurve: 'continuous', borderWidth: 1, borderColor: c.line, backgroundColor: c.card}}>
-        <Icon name="ticket" size={24} /><T style={{flex: 1}}>{off ? `${code!.code} applied` : 'Add a coupon'}</T>{off ? <T tint={c.rose} style={{fontFamily: font.semi}}>Remove</T> : <Icon name="right" size={18} tint={c.faint} />}</Tap>}
+        <Icon name="ticket" size={24} /><T style={{flex: 1}}>{off ? `${code!.code} applied` : 'Add a coupon'}</T>{off ? <T tint={c.accent} style={{fontFamily: font.semi}}>Remove</T> : <Icon name="right" size={18} tint={c.faint} />}</Tap>}
       {waiting ? <Bone height={110} /> : <View style={{backgroundColor: c.tint, borderRadius: 20, borderCurve: 'continuous', padding: 16, gap: 12}}>
-        {!member && <><View style={{flexDirection: 'row', justifyContent: 'space-between'}}><T v="head" tint={c.rose}>Pay now</T><T v="head" tint={c.rose}>{rupees(now)}</T></View><Line /></>}
+        {!member && <><View style={{flexDirection: 'row', justifyContent: 'space-between'}}><T v="head" tint={c.accent}>Pay now</T><T v="head" tint={c.accent}>{rupees(now)}</T></View><Line /></>}
         <Price label="Pay at the salon" amount={rupees(payable - now)} />
       </View>}
       {member && <T v="small" style={{textAlign: 'center'}}>Your membership covers this, so there is nothing to pay online.</T>}

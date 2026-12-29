@@ -15,7 +15,7 @@ appId: in.mysalongo.app
 - tapOn: "Choose a city"
 - extendedWaitUntil: {visible: "Hyderabad", timeout: 15000}
 - tapOn: "Hyderabad"
-- extendedWaitUntil: {visible: "Book your next.*", timeout: 20000}
+- extendedWaitUntil: {visible: "Search salons or services", timeout: 20000}
 - waitForAnimationToEnd
 - takeScreenshot: 01-home
 - scrollUntilVisible: {element: "Map, .*", direction: DOWN, centerElement: true}

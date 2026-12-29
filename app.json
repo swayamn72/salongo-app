@@ -29,7 +29,7 @@
         "android.permission.WRITE_CALENDAR"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#3F0C1F",
+        "backgroundColor": "#2A1640",
         "foregroundImage": "./assets/icon-android.png"
       }
     },
@@ -69,7 +69,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#3F0C1F",
+          "backgroundColor": "#2A1640",
           "image": "./assets/splash.png",
           "imageWidth": 170
         }

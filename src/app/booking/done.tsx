@@ -29,7 +29,7 @@ export default function Done() {
       <Button kind="text" title="Done" onPress={() => router.dismissTo('/bookings')} />
     </>}>
       <View style={{alignItems: 'center', gap: 16, paddingTop: Platform.OS === 'ios' ? 20 : top + 20}}>
-        <View style={{width: 92, height: 92, borderRadius: 46, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center'}}><Icon name="check" size={48} tint={c.rose} weight={2} /></View>
+        <View style={{width: 92, height: 92, borderRadius: 46, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center'}}><Icon name="check" size={48} tint={c.accent} weight={2} /></View>
         <T v="display" accessibilityRole="header">You are booked</T>
       </View>
       {!b ? <Bone height={320} /> : <Card style={{padding: 0, overflow: 'hidden'}}>

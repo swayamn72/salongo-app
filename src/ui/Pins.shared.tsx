@@ -21,10 +21,10 @@ export function Pin({salon, on}: {salon: Salon; on: boolean}) {
   const off = salon.activeDiscount?.percentage;
   return (
     <View style={{alignItems: 'center'}}>
-      <View style={{minWidth: 38, height: on ? 42 : 34, paddingHorizontal: off ? 11 : 0, borderRadius: 21, backgroundColor: on ? c.wine : off ? c.rose : c.card, borderWidth: 2, borderColor: off || on ? '#FFF9FA' : c.rose, alignItems: 'center', justifyContent: 'center'}}>
-        {off ? <T allowFontScaling={false} tint={on ? c.onWine : c.onRose} style={{fontFamily: font.bold, fontSize: on ? 17 : 14, lineHeight: 20}}>{off}%</T> : <Icon name="scissors" size={on ? 20 : 16} tint={on ? c.onWine : c.rose} />}
+      <View style={{minWidth: 38, height: on ? 42 : 34, paddingHorizontal: off ? 11 : 0, borderRadius: 21, backgroundColor: on ? c.deep : off ? c.accent : c.solid, borderWidth: 2, borderColor: off || on ? '#FFFFFF' : c.accent, alignItems: 'center', justifyContent: 'center'}}>
+        {off ? <T allowFontScaling={false} tint={on ? c.onDeep : c.onAccent} style={{fontFamily: font.bold, fontSize: on ? 17 : 14, lineHeight: 20}}>{off}%</T> : <Icon name="scissors" size={on ? 20 : 16} tint={on ? c.onDeep : c.accent} />}
       </View>
-      <View style={{width: 9, height: 9, marginTop: -5, transform: [{rotate: '45deg'}], backgroundColor: on ? c.wine : off ? c.rose : c.rose}} />
+      <View style={{width: 9, height: 9, marginTop: -5, transform: [{rotate: '45deg'}], backgroundColor: on ? c.deep : off ? c.accent : c.accent}} />
     </View>
   );
 }

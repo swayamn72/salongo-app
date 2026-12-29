@@ -1,9 +1,9 @@
 import {useQuery} from '@tanstack/react-query';
 import {router, Stack, useLocalSearchParams} from 'expo-router';
-import {useEffect, useState} from 'react';
 import {Linking, View} from 'react-native';
 import {get} from '@/lib/api';
 import {clock, clockAt, day, rupees, slotTime} from '@/lib/format';
+import {useNow} from '@/lib/now';
 import {useBooking, useSalon} from '@/lib/queries';
 import {isExpired, professional, statusOf, toneColors} from '@/lib/status';
 import type {Booking} from '@/lib/types';
@@ -11,15 +11,6 @@ import {directions} from '@/app/salon/[id]';
 import {Foot} from '@/ui/Foot';
 import {Bone, Button, Card, Failed, Line, Notice, Price, Row, T, Tag, usePull} from '@/ui/kit';
 import {font, useColors} from '@/ui/theme';
-
-function useNow(every: number) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), every);
-    return () => clearInterval(timer);
-  }, [every]);
-  return now;
-}
 
 type Code = {locked: boolean; unlockAt?: string | null; expired?: boolean; otp?: string; otpCode?: string; code?: string};
 function CheckIn({b}: {b: Booking}) {
@@ -31,7 +22,7 @@ function CheckIn({b}: {b: Booking}) {
   const q = useQuery({queryKey: ['code', b.id, open], enabled: open, staleTime: 0, refetchInterval: 20000, queryFn: () => get<Code>(`/api/user/bookings/${b.id}/otp`)});
   const code = q.data?.otp ?? q.data?.otpCode ?? q.data?.code;
   return (
-    <View style={{borderRadius: 20, borderCurve: 'continuous', borderWidth: 1.5, borderColor: code ? c.rose : c.line, backgroundColor: c.card, padding: 18, alignItems: 'center', gap: 6}}>
+    <View style={{borderRadius: 20, borderCurve: 'continuous', borderWidth: 1.5, borderColor: code ? c.accent : c.line, backgroundColor: c.card, padding: 18, alignItems: 'center', gap: 6}}>
       <T>Your check-in code</T>
       {code ? <><T selectable maxFontSizeMultiplier={1.1} accessibilityLabel={code.split('').join(' ')} style={{fontFamily: font.bold, fontSize: 48, lineHeight: 58, letterSpacing: 12, paddingLeft: 12}}>{code}</T><T v="small">Show this when you arrive</T></>
         : q.data?.expired ? <T v="small" style={{textAlign: 'center'}}>This code has ended. Please speak to the salon.</T>

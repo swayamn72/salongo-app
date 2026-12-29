@@ -2,7 +2,7 @@ import {fileURLToPath} from 'node:url';
 import {origin, phone, press, see, shot, signIn, step, test} from './kit.mjs';
 await test(async () => {
   const page = await phone();
-  await step('returning customer', async () => {await signIn(page); await page.getByLabel('6-digit code').fill('123456'); await page.waitForURL(u => !u.pathname.includes('sign-in')); await see(page, 'Upcoming'); await shot(page, '40-home');});
+  await step('returning customer', async () => {await signIn(page); await page.getByLabel('6-digit code').fill('123456'); await page.waitForURL(u => !u.pathname.includes('sign-in')); await page.getByRole('button', {name: /^(Your booking|Finish paying),/}).filter({visible: true}).waitFor(); await shot(page, '40-home');});
   const open = async (path, text, name) => {await page.goto(origin + path); await see(page, text); await shot(page, name);};
   await step('bookings', async () => {await open('/bookings', 'Stillwater Spa', '41-bookings'); await press(page, 'Past', 'tab'); await see(page, 'Completed'); await shot(page, '42-past');});
   await step('check-in code', () => open('/booking/soon', /\d ?\d ?\d ?\d ?\d/, '43-code'));

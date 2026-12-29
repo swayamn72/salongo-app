@@ -1,12 +1,12 @@
 import {router} from 'expo-router';
 import {View} from 'react-native';
-import Svg, {Path} from 'react-native-svg';
+import Svg, {Defs, LinearGradient, Path, Rect, Stop} from 'react-native-svg';
 import {cover, day, place, rupees} from '@/lib/format';
 import {useCovers, useSave} from '@/lib/queries';
 import type {Booking, Salon} from '@/lib/types';
 import {Icon} from './Icon';
 import {Photo, Pill, Rating, T, Tap} from './kit';
-import {font, shade, useColors} from './theme';
+import {font, offer, shade, useColors} from './theme';
 
 const open = (s: Salon) => router.push({pathname: '/salon/[id]', params: {id: s.id}});
 export const where = (s: Salon) => (s.distanceKm !== undefined ? [`${s.distanceKm} km`, s.area].filter(Boolean).join(', ') : place(s));
@@ -19,7 +19,7 @@ export function Heart({salon, plain}: {salon?: Salon; plain?: boolean}) {
   return (
     <Tap hitSlop={6} accessibilityLabel={saved ? 'Remove from saved' : 'Save salon'} accessibilityState={{selected: saved}} onPress={press}
       style={{width: 42, height: 42, borderRadius: 21, backgroundColor: plain ? undefined : shade, alignItems: 'center', justifyContent: 'center'}}>
-      <Icon name="heart" size={23} tint={plain ? c.rose : saved ? '#FF8FA5' : '#fff'} fill={saved ? (plain ? c.rose : '#FF8FA5') : 'none'} />
+      <Icon name="heart" size={23} tint={plain ? c.accent : saved ? '#E3C8FF' : '#fff'} fill={saved ? (plain ? c.accent : '#E3C8FF') : 'none'} />
     </Tap>
   );
 }
@@ -58,7 +58,7 @@ export function SalonCard({salon, width}: {salon: Salon; width?: number}) {
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4, minHeight: 44}}>
             <View style={{flex: 1}}>
               {salon.minPrice ? <T v="small">From <T style={{fontFamily: font.bold, fontSize: 16}}>{rupees(salon.minPrice)}</T></T> : null}
-              {off ? <T v="small" tint={c.rose} style={{fontFamily: font.semi}}>{off}% off</T> : null}
+              {off ? <T v="small" tint={c.accent} style={{fontFamily: font.semi}}>{off}% off</T> : null}
             </View>
             <Pill label="Book" />
           </View>
@@ -69,19 +69,19 @@ export function SalonCard({salon, width}: {salon: Salon; width?: number}) {
   );
 }
 
-export function SalonRow({salon, width}: {salon: Salon; width?: number}) {
+export function SalonRow({salon, width, solid}: {salon: Salon; width?: number; solid?: boolean}) {
   const c = useColors();
   return (
     <View style={{width}}>
       <Tap accessibilityLabel={label(salon)} onPress={() => open(salon)}
-        style={{flexDirection: 'row', gap: 14, alignItems: 'center', padding: 9, borderRadius: 22, borderCurve: 'continuous', backgroundColor: c.card, borderWidth: 1, borderColor: c.line}}>
+        style={{flexDirection: 'row', gap: 14, alignItems: 'center', padding: 9, borderRadius: 22, borderCurve: 'continuous', backgroundColor: solid ? c.solid : c.card, borderWidth: 1, borderColor: c.line}}>
         <Photo uri={cover(salon)} style={{width: 108, height: 118, borderRadius: 16}} />
         <View style={{flex: 1, gap: 4}}>
           <T v="name" numberOfLines={1} style={{paddingRight: 34}}>{salon.name}</T>
           <Where salon={salon} />
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
             <Rating value={salon.averageRating} count={salon.reviewCount} size={14} />
-            {salon.activeDiscount?.percentage ? <T v="small" tint={c.rose} style={{fontFamily: font.semi}}>{salon.activeDiscount.percentage}% off</T> : null}
+            {salon.activeDiscount?.percentage ? <T v="small" tint={c.accent} style={{fontFamily: font.semi}}>{salon.activeDiscount.percentage}% off</T> : null}
           </View>
           <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8}}>
             {salon.minPrice ? <T v="small">From <T v="small" tint={c.text} style={{fontFamily: font.bold}}>{rupees(salon.minPrice)}</T></T> : <View />}
@@ -94,23 +94,24 @@ export function SalonRow({salon, width}: {salon: Salon; width?: number}) {
   );
 }
 
-/** One offer, with the photo behind a curved edge. */
+/** One offer, with the salon in a mirror-shaped frame. */
 export function OfferBanner({salon, width, near}: {salon: Salon; width: number; near: boolean}) {
-  const c = useColors();
   return (
     <Tap accessibilityLabel={`Offer: ${salon.activeDiscount?.percentage}% off ${offerText(salon)} at ${salon.name}, ${where(salon)}`} onPress={() => open(salon)}
-      style={{width, height: 206, borderRadius: 26, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: c.tint}}>
-      <Photo uri={cover(salon)} style={{position: 'absolute', top: 0, bottom: 0, right: 0, width: '64%'}} />
-      <Svg width={width} height={206} viewBox="0 0 100 100" preserveAspectRatio="none" style={{position: 'absolute'}}>
-        <Path d="M0 0H63C52 22 46 55 46 100H0Z" fill={c.rose} opacity={0.55} /><Path d="M0 0H60C48 24 43 58 42 100H0Z" fill={c.tint} />
+      style={{width, height: 186, borderRadius: 26, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: offer.via}}>
+      <Svg width={width} height={186} viewBox="0 0 324 186" preserveAspectRatio="none" style={{position: 'absolute'}}>
+        <Defs><LinearGradient id="offer" x1="0" y1="0" x2="1" y2="0.6"><Stop offset="0" stopColor={offer.from} /><Stop offset="0.52" stopColor={offer.via} /><Stop offset="1" stopColor={offer.to} /></LinearGradient></Defs>
+        <Rect width={324} height={186} fill="url(#offer)" />
+        {[...Array(11).keys()].map(i => <Path key={i} d={`M${120 + i * 9} -6C${70 + i * 13} 56 ${230 + i * 9} 96 ${150 + i * 17} 194`} stroke={offer.ink} strokeOpacity={0.18} fill="none" />)}
       </Svg>
-      <View style={{flex: 1, width: '50%', padding: 16, paddingRight: 0, justifyContent: 'center', gap: 3}}>
-        <View style={{alignSelf: 'flex-start', backgroundColor: c.rose, borderRadius: 14, paddingHorizontal: 11, paddingVertical: 4, marginBottom: 4}}><T v="small" tint={c.onRose} maxFontSizeMultiplier={1.2} style={{fontFamily: font.semi, fontSize: 13}}>{near ? 'Offer near you' : 'Offer'}</T></View>
-        <T numberOfLines={2} maxFontSizeMultiplier={1.2} style={{fontFamily: font.italic, fontSize: 20, lineHeight: 24}}>{salon.name}</T>
-        <T numberOfLines={1} maxFontSizeMultiplier={1.1} tint={c.rose} style={{fontFamily: font.serif, fontSize: 34, lineHeight: 40}}>{salon.activeDiscount?.percentage}% off</T>
-        <T v="small" tint={c.text} numberOfLines={2} maxFontSizeMultiplier={1.2}>{offerText(salon)}</T>
+      <Photo uri={cover(salon)} style={{position: 'absolute', right: 18, bottom: -3, width: 124, height: 164, borderTopLeftRadius: 62, borderTopRightRadius: 62, borderWidth: 3, borderColor: 'rgba(255,255,255,0.7)'}} />
+      <View style={{flex: 1, paddingLeft: 18, paddingRight: 152, justifyContent: 'center'}}>
+        <T v="small" tint={offer.ink} numberOfLines={1} maxFontSizeMultiplier={1.2} style={{fontFamily: font.semi}}>{near ? 'Offer near you' : 'Offer'}</T>
+        <T tint={offer.ink} numberOfLines={1} maxFontSizeMultiplier={1.1} style={{fontFamily: font.bold, fontSize: 34, lineHeight: 40, letterSpacing: -0.8}}>{salon.activeDiscount?.percentage}% off</T>
+        <T v="small" tint={offer.ink} numberOfLines={1} maxFontSizeMultiplier={1.2} style={{fontFamily: font.semi}}>{salon.name}</T>
+        <T v="small" tint={offer.ink} numberOfLines={1} maxFontSizeMultiplier={1.1} style={{marginBottom: 9}}>{offerText(salon)}</T>
+        <Pill dark label="Book now" icon="next" />
       </View>
-      <View style={{position: 'absolute', right: 14, bottom: 14}}><Pill light label="Book now" icon="next" /></View>
     </Tap>
   );
 }
@@ -132,7 +133,7 @@ export function BookAgain({visits}: {visits: Booking[]}) {
             <T v="small" numberOfLines={1}>{b.services.map(s => s.name).join(', ')}</T>
             <T v="small">Last visit {day(b.date, {today: false}).slice(4)}</T>
           </View>
-          <View accessible={false} style={{width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, borderColor: c.rose, alignItems: 'center', justifyContent: 'center', marginRight: 6}}><Icon name="again" size={21} tint={c.rose} /></View>
+          <View accessible={false} style={{width: 46, height: 46, borderRadius: 23, borderWidth: 1.5, borderColor: c.accent, alignItems: 'center', justifyContent: 'center', marginRight: 6}}><Icon name="again" size={21} tint={c.accent} /></View>
         </Tap>
       ))}
     </View>

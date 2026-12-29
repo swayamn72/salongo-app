@@ -28,7 +28,7 @@ export default function CancelSheet() {
     <View style={{padding: 22, paddingTop: 32, paddingBottom: bottom + 18, gap: 16}}>
       <View style={{gap: 6}}><T v="title" accessibilityRole="header" style={{textAlign: 'center'}}>Cancel this booking?</T>
         {b && <T tint={c.muted} style={{textAlign: 'center'}}>{b.salonName}, {day(b.date)}, {clock(b.timeSlot)}</T>}</View>
-      {waiting ? <Bone height={84} /> : <View style={{borderRadius: 18, borderCurve: 'continuous', borderWidth: 1, borderColor: c.line, backgroundColor: c.bg, padding: 18, gap: 4}}>
+      {waiting ? <Bone height={84} /> : <View style={{borderRadius: 18, borderCurve: 'continuous', borderWidth: 1, borderColor: c.line, backgroundColor: c.card, padding: 18, gap: 4}}>
         {unpaid ? <T v="head">Nothing has been paid online</T> : blocked ? <T>{p.data!.message}</T> : p.isError ? <Problem text={message(p.error)} /> : <>
           <T v="head">You will get back {rupees(p.data!.refundAmount)}</T>
           <T v="small">{p.data!.cancellationFee > 0 ? `${p.data!.refundPct}% refund. ${rupees(p.data!.cancellationFee)} is kept because your visit is soon.` : 'Full refund to the way you paid.'}</T></>}

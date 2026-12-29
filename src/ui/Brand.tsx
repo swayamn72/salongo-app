@@ -7,7 +7,7 @@ import {useColors} from './theme';
 export function Badge({size}: {size: number}) {
   const c = useColors();
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel="SalonGo" style={{width: size, height: size, borderRadius: size * 0.3, borderCurve: 'continuous', backgroundColor: c.wine, alignItems: 'center', justifyContent: 'center'}}>
+    <View accessible accessibilityRole="image" accessibilityLabel="SalonGo" style={{width: size, height: size, borderRadius: size * 0.3, borderCurve: 'continuous', backgroundColor: c.deep, alignItems: 'center', justifyContent: 'center'}}>
       <Image source={require('@assets/mark.png')} style={{width: size * 0.72, height: size * 0.72}} contentFit="contain" accessible={false} />
     </View>
   );
@@ -16,7 +16,7 @@ export function Wordmark({width}: {width: number}) {
   const c = useColors();
   return <Image source={require('@assets/word.png')} tintColor={c.text} style={{width, height: width * (123 / 700)}} contentFit="contain" accessible={false} />;
 }
-/** Scissors and comb on a soft pink shape. */
+/** Scissors and comb on a soft violet shape. */
 export function Tools({size}: {size: number}) {
   const c = useColors();
   return (

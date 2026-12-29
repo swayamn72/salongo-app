@@ -133,7 +133,7 @@ function Screen({looks}: {looks: Looks}) {
           const on = x.id === styleId;
           return (
             <Tap key={x.id} accessibilityRole="radio" accessibilityState={{checked: on}} accessibilityLabel={`${x.name}. ${x.detail}`} onPress={() => {haptic.select(); setStyleId(x.id);}}
-              style={{flexGrow: 1, flexBasis: '45%', padding: 14, gap: 2, borderRadius: 16, borderCurve: 'continuous', borderWidth: 1.5, borderColor: on ? c.rose : c.line, backgroundColor: on ? c.tint : c.card}}>
+              style={{flexGrow: 1, flexBasis: '45%', padding: 14, gap: 2, borderRadius: 16, borderCurve: 'continuous', borderWidth: 1.5, borderColor: on ? c.accent : c.line, backgroundColor: on ? c.tint : c.card}}>
               <T v="strong">{x.name}</T><T v="small">{x.detail}</T>
             </Tap>
           );
@@ -145,7 +145,7 @@ function Screen({looks}: {looks: Looks}) {
           const on = x.id === colourId;
           return (
             <Tap key={x.id} accessibilityRole="radio" accessibilityState={{checked: on}} accessibilityLabel={x.name} onPress={() => {haptic.select(); setColourId(x.id);}} style={{width: 72, alignItems: 'center', gap: 6}}>
-              <View style={{padding: 3, borderRadius: 30, borderWidth: 2, borderColor: on ? c.rose : 'transparent'}}>
+              <View style={{padding: 3, borderRadius: 30, borderWidth: 2, borderColor: on ? c.accent : 'transparent'}}>
                 <View style={{width: 48, height: 48, borderRadius: 24, backgroundColor: x.hex || c.card, borderWidth: 1, borderColor: x.hex ? c.line : c.field, alignItems: 'center', justifyContent: 'center'}}>{!x.hex && <Icon name="person" size={22} />}</View>
               </View>
               <T v="small" tint={on ? c.text : c.muted} style={{textAlign: 'center', fontFamily: on ? font.semi : font.body}}>{x.name}</T>
@@ -154,7 +154,7 @@ function Screen({looks}: {looks: Looks}) {
         })}
       </ScrollView>
       <Tap accessibilityRole="checkbox" accessibilityState={{checked: consent}} accessibilityLabel="I am 18 or older, this is my photo, and I agree to send it to SalonGo's AI provider to create this look. SalonGo does not save it." onPress={agree} style={{flexDirection: 'row', gap: 12}}>
-        <View style={{width: 26, height: 26, borderRadius: 8, borderWidth: 1.5, borderColor: consent ? c.rose : c.field, backgroundColor: consent ? c.rose : c.card, alignItems: 'center', justifyContent: 'center'}}>{consent && <Icon name="check" size={18} tint={c.onRose} weight={2.4} />}</View>
+        <View style={{width: 26, height: 26, borderRadius: 8, borderWidth: 1.5, borderColor: consent ? c.accent : c.field, backgroundColor: consent ? c.accent : c.card, alignItems: 'center', justifyContent: 'center'}}>{consent && <Icon name="check" size={18} tint={c.onAccent} weight={2.4} />}</View>
         <T v="small" style={{flex: 1}}>I am 18 or older, this is my photo, and I agree to send it to SalonGo’s AI provider to create this look. SalonGo does not save it.</T>
       </Tap>
       <Button kind="text" small title="Read the privacy policy" style={{alignSelf: 'flex-start'}} onPress={() => Linking.openURL('https://mysalongo.in/privacy')} />

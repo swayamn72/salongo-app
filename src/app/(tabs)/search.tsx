@@ -7,6 +7,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {get} from '@/lib/api';
 import {count, filters, text} from '@/lib/filters';
 import {useCategories, useSalons} from '@/lib/queries';
+import {Page} from '@/ui/Glass';
 import {Icon} from '@/ui/Icon';
 import {Bone, Chip, Failed, Notice, T, Tap} from '@/ui/kit';
 import {SalonRow} from '@/ui/salons';
@@ -47,15 +48,15 @@ export default function Search() {
   const active = count(f);
   const quick = (key: keyof typeof f, value: any, label: string) => <Chip label={label} on={f[key] === value} onPress={() => filters.set({...f, [key]: f[key] === value ? undefined : value})} />;
   return (
-    <View style={{flex: 1, paddingTop: top + 6, backgroundColor: c.bg}}>
+    <Page style={{paddingTop: top + 6}}>
       <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: edge}}>
-      <View style={{flex: 1, minHeight: 54, borderRadius: 27, borderWidth: 1, borderColor: typing ? c.rose : c.field, backgroundColor: c.card, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16}}>
-        <Icon name="search" tint={c.rose} />
+      <View style={{flex: 1, minHeight: 54, borderRadius: 27, borderWidth: 1, borderColor: typing ? c.accent : c.field, backgroundColor: c.card, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 16}}>
+        <Icon name="search" tint={c.accent} />
         <TextInput value={typed} onChangeText={v => {setTyped(v); setTyping(true);}} onFocus={() => setTyping(true)} onSubmitEditing={() => search(typed)} returnKeyType="search" autoCorrect={false}
-          accessibilityLabel="Search salons or services" placeholder="Search salons or services" placeholderTextColor={c.muted} selectionColor={c.rose} maxFontSizeMultiplier={1.3} style={{flex: 1, minHeight: 52, color: c.text, fontFamily: font.body, fontSize: 17}} />
+          accessibilityLabel="Search salons or services" placeholder="Search salons or services" placeholderTextColor={c.muted} selectionColor={c.accent} maxFontSizeMultiplier={1.3} style={{flex: 1, minHeight: 52, color: c.text, fontFamily: font.body, fontSize: 17}} />
         {(typed || typing) ? <Tap accessibilityLabel="Clear search" onPress={() => search('')} style={{width: 48, height: 52, alignItems: 'center', justifyContent: 'center'}}><Icon name="close" size={20} /></Tap> : null}
       </View>
-      <Tap accessibilityLabel="Map" onPress={() => router.push('/map')} style={{width: 54, height: 54, borderRadius: 27, backgroundColor: c.rose, alignItems: 'center', justifyContent: 'center'}}><Icon name="map" tint={c.onRose} /></Tap>
+      <Tap accessibilityLabel="Map" onPress={() => router.push('/map')} style={{width: 54, height: 54, borderRadius: 27, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center'}}><Icon name="map" tint={c.onAccent} /></Tap>
       </View>
       {typing && settled.length > 1 ? (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding: edge, paddingBottom: 120}}>
@@ -67,7 +68,7 @@ export default function Search() {
             </Tap>
           ))}
           <Tap accessibilityLabel={`Search for ${settled}`} onPress={() => search(typed)} style={{minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 14}}>
-            <Icon name="search" size={20} tint={c.rose} /><T tint={c.rose} style={{fontFamily: font.semi}}>Search for “{settled}”</T>
+            <Icon name="search" size={20} tint={c.accent} /><T tint={c.accent} style={{fontFamily: font.semi}}>Search for “{settled}”</T>
           </Tap>
         </ScrollView>
       ) : (
@@ -88,6 +89,6 @@ export default function Search() {
             : list.isError ? <Failed error={list.error} retry={list.refetch} />
             : <Notice icon="search" title="Nothing matches" text="Try a different word or fewer filters." action="Clear everything" onPress={() => {filters.set({}); search('');}} />} />
       )}
-    </View>
+    </Page>
   );
 }

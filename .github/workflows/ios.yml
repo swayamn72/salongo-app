@@ -118,7 +118,7 @@ jobs:
           test -n "$EXPO_PUBLIC_API_URL" || fail "api_url is empty"
           grep -aqF "$EXPO_PUBLIC_API_URL" "$app/main.jsbundle" || fail "The API URL is not in main.jsbundle"
 
-          for pattern in 'DMSerifDisplay*.ttf' 'Figtree*.ttf' 'mark.png' 'word.png' 'tools.png'; do
+          for pattern in 'Figtree*.ttf' 'mark.png' 'word.png' 'tools.png'; do
             found="$(find "$app" -name "$pattern")"
             test -n "$found" || fail "No $pattern in the app"
             echo "$found" | sed "s|^$app/||"

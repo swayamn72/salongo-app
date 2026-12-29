@@ -8,9 +8,9 @@ export function Foot({children, foot, flush, refresh}: {children: ReactNode; foo
   const c = useColors();
   const {bottom} = useSafeAreaInsets();
   return (
-    <View style={{flex: 1, backgroundColor: c.bg}}>
+    <View style={{flex: 1}}>
       <ScrollView keyboardShouldPersistTaps="handled" refreshControl={refresh} contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{paddingHorizontal: flush ? 0 : edge, paddingTop: 14, paddingBottom: foot ? 24 : bottom + 30, gap: 16}}>{children}</ScrollView>
-      {foot && <View style={{paddingHorizontal: edge, paddingTop: 12, paddingBottom: Math.max(bottom, 14), gap: 10, borderTopWidth: 1, borderColor: c.line, backgroundColor: c.bg}}>{foot}</View>}
+      {foot && <View style={{paddingHorizontal: edge, paddingTop: 12, paddingBottom: Math.max(bottom, 14), gap: 10, borderTopWidth: 1, borderColor: c.line}}>{foot}</View>}
     </View>
   );
 }

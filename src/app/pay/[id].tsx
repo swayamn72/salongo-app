@@ -37,15 +37,15 @@ export default function Pay() {
   const again = () => {setStopped(null); order.refetch();};
   const refused = verify.error instanceof ApiError && verify.error.status === 409;
   return (
-    <View style={{flex: 1, backgroundColor: c.bg}}>
-      <Stack.Screen options={{title: 'Payment', headerLeft: () => (paid && !verify.isError ? null : <Tap hitSlop={10} accessibilityLabel="Close" onPress={leave} style={{paddingHorizontal: 8}}><T tint={c.rose}>Close</T></Tap>)}} />
+    <View style={{flex: 1}}>
+      <Stack.Screen options={{title: 'Payment', headerLeft: () => (paid && !verify.isError ? null : <Tap hitSlop={10} accessibilityLabel="Close" onPress={leave} style={{paddingHorizontal: 8}}><T tint={c.accent}>Close</T></Tap>)}} />
       {verify.isError ? <Notice icon="info" title={refused ? 'This time could not be held' : 'We are checking your payment'}
         text={refused ? message(verify.error) : 'Your money is safe. If it was taken, the booking confirms by itself within a few minutes, or it is refunded.'} action={refused ? 'See booking' : 'Check again'} onPress={refused ? leave : () => verify.mutate(paid!)} />
-        : paid ? <View style={{flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16}}><ActivityIndicator size="large" color={c.rose} /><T v="title">Confirming your booking</T><T tint={c.muted}>Please keep the app open.</T></View>
+        : paid ? <View style={{flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16}}><ActivityIndicator size="large" color={c.accent} /><T v="title">Confirming your booking</T><T tint={c.muted}>Please keep the app open.</T></View>
         : stopped ? <View><Notice icon="card" title="Not paid yet" text={`${stopped} Your time is held for a few more minutes.`} action="Try again" onPress={again} /><Button kind="text" title="Pay later" onPress={leave} /></View>
         : order.isError ? <Notice icon="info" title="Payment cannot start" text={message(order.error)} action="See booking" onPress={leave} />
-        : !order.data || order.isFetching || me.isPending ? <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><ActivityIndicator size="large" color={c.rose} /></View>
-        : <Checkout order={order.data} salon={order.data.booking.salonName} colour={c.rose} background={c.bg} onOutcome={outcome} script={TEST_BUILD ? `${server.get()}/test/checkout.js` : RAZORPAY}
+        : !order.data || order.isFetching || me.isPending ? <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><ActivityIndicator size="large" color={c.accent} /></View>
+        : <Checkout order={order.data} salon={order.data.booking.salonName} colour={c.accent} background={c.bg} onOutcome={outcome} script={TEST_BUILD ? `${server.get()}/test/checkout.js` : RAZORPAY}
             person={{name: me.data?.name ?? '', email: me.data?.email ?? '', phone: me.data?.phone ?? ''}} />}
     </View>
   );

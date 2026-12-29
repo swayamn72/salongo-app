@@ -66,7 +66,7 @@ export default function SignIn() {
   const back = () => {clear(); setStep('who');};
 
   return (
-    <View style={{flex: 1, backgroundColor: c.bg}}>
+    <View style={{flex: 1}}>
       <KeyboardAwareScrollView bottomOffset={90} keyboardShouldPersistTaps="handled" contentContainerStyle={{flexGrow: 1, paddingHorizontal: 24, paddingTop: Math.max(top, 16) + 48, paddingBottom: bottom + 20, gap: 20}}>
         <View style={{alignItems: 'center', gap: 10, paddingBottom: 6}}>
           <Badge size={92} />
@@ -92,7 +92,7 @@ export default function SignIn() {
         </>}
         {step === 'code' && <>
           <Tap accessible={false} onPress={() => box.current?.focus()} style={{flexDirection: 'row', justifyContent: 'center', gap: 8}}>
-            {[0, 1, 2, 3, 4, 5].map(i => <View key={i} style={{flex: 1, maxWidth: 54, height: 62, borderRadius: 14, borderCurve: 'continuous', borderWidth: code.length === i ? 2 : 1, borderColor: code.length === i ? c.rose : c.field, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center'}}>
+            {[0, 1, 2, 3, 4, 5].map(i => <View key={i} style={{flex: 1, maxWidth: 54, height: 62, borderRadius: 14, borderCurve: 'continuous', borderWidth: code.length === i ? 2 : 1, borderColor: code.length === i ? c.accent : c.field, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center'}}>
               <T maxFontSizeMultiplier={1.1} style={{fontFamily: font.bold, fontSize: 26, lineHeight: 32}}>{code[i] ?? ''}</T></View>)}
           </Tap>
           {/* One real field over the boxes, so the code from Messages fills in by itself. */}

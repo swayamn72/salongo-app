@@ -8,6 +8,7 @@ import {haptic} from '@/lib/haptics';
 import {iconFor} from '@/lib/kinds';
 import {useReviews, useSalon, useSignedIn} from '@/lib/queries';
 import type {Review, Salon} from '@/lib/types';
+import {Float, Glow} from '@/ui/Glass';
 import {Icon, type IconName} from '@/ui/Icon';
 import {Avatar, Bone, Button, Card, Chip, Failed, Line, Photo, Rating, T, Tap} from '@/ui/kit';
 import {Heart, offerText, where} from '@/ui/salons';
@@ -22,8 +23,8 @@ function Pick({item, on, detail, icon, onPress}: {item: Item; on: boolean; detai
   const cheaper = Math.round(item.price) < item.was;
   return (
     <Tap accessibilityRole="checkbox" accessibilityState={{checked: on}} accessibilityLabel={`${item.name}, ${minutes(item.minutes)}, ${rupees(Math.round(item.price))}`} onPress={() => {haptic.select(); onPress();}}
-      style={{flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 20, borderCurve: 'continuous', backgroundColor: on ? c.tint : c.card, borderWidth: 1.5, borderColor: on ? c.rose : c.line}}>
-      <View style={{width: 48, height: 48, borderRadius: 16, borderCurve: 'continuous', backgroundColor: on ? c.card : c.tint, alignItems: 'center', justifyContent: 'center'}}><Icon name={icon} size={26} tint={c.rose} weight={1.5} /></View>
+      style={{flexDirection: 'row', alignItems: 'center', gap: 12, padding: 13, borderRadius: 20, borderCurve: 'continuous', backgroundColor: on ? c.tint : c.card, borderWidth: 1.5, borderColor: on ? c.accent : c.line}}>
+      <View style={{width: 48, height: 48, borderRadius: 16, borderCurve: 'continuous', backgroundColor: on ? c.card : c.tint, alignItems: 'center', justifyContent: 'center'}}><Icon name={icon} size={26} tint={c.accent} weight={1.5} /></View>
       <View style={{flex: 1, gap: 2}}>
         <T v="strong">{item.name}</T><T v="small">{minutes(item.minutes)}</T>
         {detail ? <T v="small" numberOfLines={3}>{detail}</T> : null}
@@ -32,8 +33,8 @@ function Pick({item, on, detail, icon, onPress}: {item: Item; on: boolean; detai
         <T v="strong">{rupees(Math.round(item.price))}</T>
         {cheaper && <T v="small" style={{textDecorationLine: 'line-through'}}>{rupees(item.was)}</T>}
       </View>
-      <View style={{width: 28, height: 28, borderRadius: 9, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.rose : 'transparent', borderWidth: 1.5, borderColor: on ? c.rose : c.field}}>
-        {on && <Icon name="check" size={18} tint={c.onRose} weight={2.4} />}
+      <View style={{width: 28, height: 28, borderRadius: 9, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.accent : 'transparent', borderWidth: 1.5, borderColor: on ? c.accent : c.field}}>
+        {on && <Icon name="check" size={18} tint={c.onAccent} weight={2.4} />}
       </View>
     </Tap>
   );
@@ -136,32 +137,33 @@ export default function SalonScreen() {
   const photos = salon?.images?.length ? [salon.images[hero], ...salon.images.filter((_, i) => i !== hero)].filter(Boolean) : [undefined];
   const next = () => router.push(signed ? '/book/time' : {pathname: '/sign-in', params: {next: '/book/time'}});
   return (
-    <View style={{flex: 1, backgroundColor: c.bg}}>
+    <View style={{flex: 1}}>
       <Stack.Screen options={{statusBarStyle: q.isError && !dark ? 'dark' : 'light'}} />
       <ScrollView contentInsetAdjustmentBehavior="never" contentContainerStyle={{paddingBottom: bottom + (items.length ? 130 : 40)}}>
         {!q.isError && <View>
           <FlatList horizontal pagingEnabled showsHorizontalScrollIndicator={false} data={photos} keyExtractor={(_, i) => String(i)} style={{height: 330}}
             onMomentumScrollEnd={e => setPhoto(Math.round(e.nativeEvent.contentOffset.x / width))}
             renderItem={({item, index}) => <Photo uri={item} label={`${salon?.name ?? 'Salon'} photo ${index + 1}`} style={{width, height: 330}} />} />
-          <View style={{position: 'absolute', top: 0, left: 0, right: 0, height: top + 30, backgroundColor: 'rgba(58,11,29,0.25)'}} pointerEvents="none" />
+          <View style={{position: 'absolute', top: 0, left: 0, right: 0, height: top + 30, backgroundColor: 'rgba(27,18,35,0.25)'}} pointerEvents="none" />
           {photos.length > 1 && <View pointerEvents="none" style={{position: 'absolute', bottom: 38, right: 14, backgroundColor: shade, borderRadius: 14, paddingHorizontal: 11, paddingVertical: 4}}><T v="small" tint="#fff">{photo + 1} of {photos.length}</T></View>}
         </View>}
-        <View style={{marginTop: q.isError ? top + 50 : -26, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderCurve: 'continuous', backgroundColor: c.bg, paddingHorizontal: edge, paddingTop: 22, gap: 16}}>
+        <View style={{marginTop: q.isError ? top + 50 : -26, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: c.bg, paddingHorizontal: edge, paddingTop: 22, gap: 16}}>
+          <Glow height={520} />
           {q.isError ? <Failed error={q.error} retry={q.refetch} /> : !salon ? <><Bone height={40} style={{width: '65%'}} /><Bone height={22} style={{width: '45%'}} /><Bone height={76} /><Bone height={76} /><Bone height={76} /></> : <>
             <View style={{gap: 6}}>
               <T v="display" accessibilityRole="header">{salon.name}</T>
               <View style={{flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 4}}><Rating value={salon.averageRating} count={salon.reviewCount} size={16} /><T tint={c.muted}>{openLine(salon)}</T></View>
               <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
-                <Icon name="pin" size={18} tint={c.rose} /><T v="small" numberOfLines={2} style={{flex: 1, marginLeft: -4}}>{where(salon)}</T>
+                <Icon name="pin" size={18} tint={c.accent} /><T v="small" numberOfLines={2} style={{flex: 1, marginLeft: -4}}>{where(salon)}</T>
                 <Button small kind="outline" icon="route" title="Directions" onPress={() => directions({...salon, address: [salon.address, place(salon), salon.pincode].filter(Boolean).join(', ')})} />
               </View>
             </View>
             {salon.activeDiscount?.percentage ? <View style={{flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 20, borderCurve: 'continuous', backgroundColor: c.tint}}>
-              <Icon name="tag" size={28} tint={c.rose} /><View style={{flex: 1}}><T v="name">{salon.activeDiscount.percentage}% off {offerText(salon)}</T><T v="small">Already taken off the prices below</T></View></View> : null}
+              <Icon name="tag" size={28} tint={c.accent} /><View style={{flex: 1}}><T v="name">{salon.activeDiscount.percentage}% off {offerText(salon)}</T><T v="small">Already taken off the prices below</T></View></View> : null}
             <View accessibilityRole="tablist" style={{flexDirection: 'row', borderBottomWidth: 1, borderColor: c.line}}>
               {tabs.map(([name, icon]) => <Tap key={name} accessibilityRole="tab" accessibilityState={{selected: tab === name}} accessibilityLabel={name} onPress={() => {haptic.select(); setTab(name);}}
-                style={{flex: 1, minHeight: 50, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderColor: tab === name ? c.rose : 'transparent'}}>
-                <Icon name={icon} size={18} tint={tab === name ? c.rose : c.muted} /><T tint={tab === name ? c.rose : c.muted} style={{fontFamily: font.semi}}>{name}</T></Tap>)}
+                style={{flex: 1, minHeight: 50, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderColor: tab === name ? c.accent : 'transparent'}}>
+                <Icon name={icon} size={18} tint={tab === name ? c.accent : c.muted} /><T tint={tab === name ? c.accent : c.muted} style={{fontFamily: font.semi}}>{name}</T></Tap>)}
             </View>
             {tab === 'Services' ? <Services salon={salon} /> : tab === 'Reviews' ? <Reviews salon={salon} /> : <About salon={salon} />}
           </>}
@@ -172,10 +174,10 @@ export default function SalonScreen() {
         <View style={{flex: 1}} pointerEvents="none" />
         {salon && <><Round icon="share" label="Share" onPress={() => {Share.share({message: `${salon.name} on SalonGo\nhttps://mysalongo.in/salon/${salon.slug}`}).catch(() => {});}} /><Heart salon={salon} /></>}
       </View>
-      {items.length > 0 && <View style={{position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0, borderColor: c.line, padding: edge, paddingTop: 14, paddingBottom: Math.max(bottom, 14)}}>
+      {items.length > 0 && <Float style={{position: 'absolute', left: edge - 4, right: edge - 4, bottom: Math.max(bottom, 14)}}><View style={{flexDirection: 'row', alignItems: 'center', gap: 14, padding: 8, paddingLeft: 22}}>
         <View style={{flex: 1}}><T v="small">{items.length === 1 ? '1 service' : `${items.length} services`}</T><View style={{flexDirection: 'row', alignItems: 'baseline', gap: 8}}><T v="head" style={{fontSize: 22, lineHeight: 28}}>{rupees(total(items))}</T>{was > total(items) && <T v="small" style={{textDecorationLine: 'line-through'}}>{rupees(was)}</T>}</View></View>
-        <Button title="Choose time" onPress={next} style={{paddingHorizontal: 30}} />
-      </View>}
+        <Button title="Choose time" onPress={next} style={{paddingHorizontal: 26}} />
+      </View></Float>}
     </View>
   );
 }

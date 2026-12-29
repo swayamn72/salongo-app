@@ -5,10 +5,10 @@ import {font, useColors} from '@/ui/theme';
 export default function Tabs() {
   const c = useColors();
   // iOS draws its own glass bar. Material would otherwise pick colours from the wallpaper.
-  const material = Platform.OS === 'android' && {backgroundColor: c.card, indicatorColor: c.tint, rippleColor: c.line, labelVisibilityMode: 'labeled' as const, iconColor: {default: c.muted, selected: c.rose},
-    labelStyle: {default: {fontFamily: font.medium, color: c.muted}, selected: {fontFamily: font.semi, color: c.rose}}};
+  const material = Platform.OS === 'android' && {backgroundColor: c.solid, indicatorColor: c.tint, rippleColor: c.line, labelVisibilityMode: 'labeled' as const, iconColor: {default: c.muted, selected: c.accent},
+    labelStyle: {default: {fontFamily: font.medium, color: c.muted}, selected: {fontFamily: font.semi, color: c.accent}}};
   return (
-    <NativeTabs tintColor={c.rose} labelStyle={{fontFamily: font.medium}} minimizeBehavior="onScrollDown" {...material}>
+    <NativeTabs tintColor={c.accent} labelStyle={{fontFamily: font.medium}} minimizeBehavior="onScrollDown" {...material}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{default: 'house', selected: 'house.fill'}} md="home" />

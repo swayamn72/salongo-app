@@ -1,5 +1,3 @@
-import {DMSerifDisplay_400Regular} from '@expo-google-fonts/dm-serif-display/400Regular';
-import {DMSerifDisplay_400Regular_Italic} from '@expo-google-fonts/dm-serif-display/400Regular_Italic';
 import {Figtree_400Regular} from '@expo-google-fonts/figtree/400Regular';
 import {Figtree_500Medium} from '@expo-google-fonts/figtree/500Medium';
 import {Figtree_600SemiBold} from '@expo-google-fonts/figtree/600SemiBold';
@@ -16,6 +14,7 @@ import {KeyboardProvider} from 'react-native-keyboard-controller';
 import {useAppearance} from '@/lib/appearance';
 import {usePrefs} from '@/lib/prefs';
 import {client} from '@/lib/queries';
+import {Page} from '@/ui/Glass';
 import {font, useColors, useDark} from '@/ui/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -54,7 +53,7 @@ const routes: Record<string, ComponentProps<typeof Stack.Screen>['options']> = {
 export const unstable_settings = {initialRouteName: '(tabs)'};
 
 export default function Layout() {
-  const [loaded, failed] = useFonts({DMSerifDisplay_400Regular, DMSerifDisplay_400Regular_Italic, Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold});
+  const [loaded, failed] = useFonts({Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold});
   const themed = useAppearance();
   const remembered = usePrefs();
   const ready = (loaded || !!failed) && themed && remembered;
@@ -69,18 +68,19 @@ export default function Layout() {
   if (!ready) return null;
   const base = dark ? DarkTheme : DefaultTheme;
   // Android draws a sheet flat on the dimmed page, so it needs its own colour and corners.
-  const sheetStyle = {sheetCornerRadius: 28, contentStyle: {backgroundColor: c.card, ...(Platform.OS === 'android' && {borderTopLeftRadius: 28, borderTopRightRadius: 28})}};
+  const sheetStyle = {sheetCornerRadius: 28, contentStyle: {backgroundColor: c.solid, ...(Platform.OS === 'android' && {borderTopLeftRadius: 28, borderTopRightRadius: 28})}};
   return (
     <GestureHandlerRootView style={{flex: 1, backgroundColor: c.bg}}>
       <KeyboardProvider>
         <QueryClientProvider client={client}>
-          <ThemeProvider value={{...base, colors: {...base.colors, background: c.bg, card: c.bg, text: c.text, border: c.line, primary: c.rose}}}>
+          <ThemeProvider value={{...base, colors: {...base.colors, background: c.bg, card: c.bg, text: c.text, border: c.line, primary: c.accent}}}>
             {/* Android's back, home and recents buttons follow the app's colours. */}
             {Platform.OS === 'android' && <NavigationBar style="auto" />}
-            <Stack screenOptions={{
+            {/* The tabs draw their own glow, and a sheet must keep the height of what is in it. */}
+            <Stack screenLayout={({children, route, options}) => (route.name === '(tabs)' || options.presentation === 'formSheet' ? <>{children}</> : <Page plain={options.headerShown !== false}>{children}</Page>)} screenOptions={{
               // The clock colour. Set per screen: a <StatusBar> on the salon page had no effect on phones.
               statusBarStyle: dark ? 'light' : 'dark',
-              headerTintColor: c.text, headerTitleStyle: {fontFamily: font.serif, fontSize: 21}, headerBackButtonDisplayMode: 'minimal',
+              headerTintColor: c.text, headerTitleStyle: {fontFamily: font.bold, fontSize: 21}, headerBackButtonDisplayMode: 'minimal',
               headerShadowVisible: false, headerStyle: {backgroundColor: c.bg}, contentStyle: {backgroundColor: c.bg},
             }}>
               {Object.entries(routes).map(([name, options]) => <Stack.Screen key={name} name={name}

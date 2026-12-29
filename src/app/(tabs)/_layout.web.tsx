@@ -7,7 +7,7 @@ const tabs: [string, string, IconName][] = [['index', 'Home', 'scissors'], ['sea
 export default function WebTabs() {
   const c = useColors();
   return (
-    <Tabs screenOptions={{headerShown: false, tabBarActiveTintColor: c.rose, tabBarInactiveTintColor: c.muted, tabBarLabelStyle: {fontFamily: font.medium, fontSize: 11}, tabBarStyle: {height: 66, paddingTop: 6, paddingBottom: 8, backgroundColor: c.card, borderTopColor: c.line}}}>
+    <Tabs screenOptions={{headerShown: false, tabBarActiveTintColor: c.accent, tabBarInactiveTintColor: c.muted, tabBarLabelStyle: {fontFamily: font.medium, fontSize: 11}, tabBarStyle: {height: 66, paddingTop: 6, paddingBottom: 8, backgroundColor: c.solid, borderTopColor: c.line}}}>
       {tabs.map(([name, title, icon]) => <Tabs.Screen key={name} name={name} options={{title, tabBarIcon: ({color}) => <Icon name={icon} tint={String(color)} />}} />)}
     </Tabs>
   );

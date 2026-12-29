@@ -31,9 +31,9 @@ export function TimePicker({salonId, minutes, value, onChange, bookingId}: {salo
           const on = value.date === date;
           return (
             <Tap key={date} accessibilityLabel={`${weekday(date)} ${dayNumber(date)}`} accessibilityState={{selected: on}} onPress={() => {haptic.select(); onChange({...value, date, time: undefined});}}
-              style={{width: 66, height: 78, borderRadius: 16, borderCurve: 'continuous', borderWidth: 1, borderColor: on ? c.rose : c.line, backgroundColor: on ? c.rose : c.card, alignItems: 'center', justifyContent: 'center'}}>
-              <T v="small" tint={on ? c.onRose : c.muted} maxFontSizeMultiplier={1.2} style={{fontFamily: font.medium}}>{weekday(date)}</T>
-              <T maxFontSizeMultiplier={1.2} tint={on ? c.onRose : c.text} style={{fontFamily: font.bold, fontSize: 23, lineHeight: 29}}>{dayNumber(date)}</T>
+              style={{width: 66, height: 78, borderRadius: 16, borderCurve: 'continuous', borderWidth: 1, borderColor: on ? c.accent : c.line, backgroundColor: on ? c.accent : c.card, alignItems: 'center', justifyContent: 'center'}}>
+              <T v="small" tint={on ? c.onAccent : c.muted} maxFontSizeMultiplier={1.2} style={{fontFamily: font.medium}}>{weekday(date)}</T>
+              <T maxFontSizeMultiplier={1.2} tint={on ? c.onAccent : c.text} style={{fontFamily: font.bold, fontSize: 23, lineHeight: 29}}>{dayNumber(date)}</T>
             </Tap>
           );
         })}
@@ -46,9 +46,9 @@ export function TimePicker({salonId, minutes, value, onChange, bookingId}: {salo
             return (
               <Tap key={x.chair} accessibilityLabel={x.chair === 'any' ? 'Any stylist' : x.name} accessibilityState={{selected: on}} style={{width: 74, alignItems: 'center', gap: 6}}
                 onPress={() => {haptic.select(); onChange({...value, chair: x.chair, chairName: x.chair === 'any' ? undefined : x.name, time: undefined});}}>
-                {x.chair === 'any' ? <View style={{width: 70, height: 70, borderRadius: 35, borderWidth: 2, borderColor: on ? c.rose : c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center'}}><Icon name="people" size={28} tint={on ? c.rose : c.text} /></View>
+                {x.chair === 'any' ? <View style={{width: 70, height: 70, borderRadius: 35, borderWidth: 2, borderColor: on ? c.accent : c.line, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center'}}><Icon name="people" size={28} tint={on ? c.accent : c.text} /></View>
                   : <Avatar name={x.name} size={70} on={on} />}
-                <T v="small" numberOfLines={1} tint={on ? c.rose : c.text} style={{fontFamily: on ? font.semi : font.body}}>{x.name.split(' ')[0]}</T>
+                <T v="small" numberOfLines={1} tint={on ? c.accent : c.text} style={{fontFamily: on ? font.semi : font.body}}>{x.name.split(' ')[0]}</T>
               </Tap>
             );
           })}
@@ -62,15 +62,15 @@ export function TimePicker({salonId, minutes, value, onChange, bookingId}: {salo
             const inside = slots.data.filter(s => Number(s.time.slice(0, 2)) >= from && Number(s.time.slice(0, 2)) < to);
             if (!inside.some(s => !s.locked)) return null;
             return (
-              <View key={label} style={{gap: 10}}><View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}><Icon name={icon} size={20} tint={c.rose} /><T v="head" accessibilityRole="header">{label}</T></View>
+              <View key={label} style={{gap: 10}}><View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}><Icon name={icon} size={20} tint={c.accent} /><T v="head" accessibilityRole="header">{label}</T></View>
                 <View style={{flexDirection: 'row', flexWrap: 'wrap', margin: -4}}>
                   {inside.map(s => {
                     const on = value.time === s.time;
                     return (
                       <View key={s.time} style={{width: '25%', padding: 4}}>
                         <Tap disabled={s.locked} accessibilityLabel={`${clockFull(s.time)}${s.locked ? ', not available' : ''}`} accessibilityState={{selected: on, disabled: s.locked}} onPress={() => {haptic.select(); onChange({...value, time: s.time});}}
-                          style={{height: 46, borderRadius: 12, borderCurve: 'continuous', borderWidth: 1, borderColor: on ? c.rose : c.line, backgroundColor: on ? c.rose : s.locked ? 'transparent' : c.card, alignItems: 'center', justifyContent: 'center'}}>
-                          <T maxFontSizeMultiplier={1.1} numberOfLines={1} tint={on ? c.onRose : s.locked ? c.faint : c.text} style={{fontFamily: font.medium, fontSize: 14.5, textDecorationLine: s.locked ? 'line-through' : 'none'}}>{clockFull(s.time)}</T>
+                          style={{height: 46, borderRadius: 12, borderCurve: 'continuous', borderWidth: 1, borderColor: on ? c.accent : c.line, backgroundColor: on ? c.accent : s.locked ? 'transparent' : c.card, alignItems: 'center', justifyContent: 'center'}}>
+                          <T maxFontSizeMultiplier={1.1} numberOfLines={1} tint={on ? c.onAccent : s.locked ? c.faint : c.text} style={{fontFamily: font.medium, fontSize: 14.5, textDecorationLine: s.locked ? 'line-through' : 'none'}}>{clockFull(s.time)}</T>
                         </Tap>
                       </View>
                     );
