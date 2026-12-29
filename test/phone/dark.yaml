@@ -25,7 +25,7 @@ appId: in.mysalongo.app
 - tapOn: {text: "Explore.*", index: 0}
 - waitForAnimationToEnd
 - takeScreenshot: 13-search-dark
-# The booking popup stays put while the page scrolls, and goes away when crossed off.
+# The booking popup stays put while the page scrolls, and shows the next booking when one is crossed off.
 - launchApp: {stopApp: true}
 - extendedWaitUntil: {visible: "Search salons or services", timeout: 60000}
 - extendedWaitUntil: {visible: "Your booking.*", timeout: 20000}
@@ -34,5 +34,6 @@ appId: in.mysalongo.app
 - waitForAnimationToEnd
 - takeScreenshot: 14-home-scrolled
 - tapOn: "Hide this booking"
-- extendedWaitUntil: {notVisible: "Your booking.*", timeout: 10000}
+- extendedWaitUntil: {notVisible: "Your booking, Stillwater Spa.*", timeout: 10000}
+- extendedWaitUntil: {visible: "Your booking, Brass & Blade.*", timeout: 10000}
 - takeScreenshot: 15-home-hidden

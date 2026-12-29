@@ -1,0 +1,17 @@
+# Screenshot tour, part 3: the main screens again. The phone itself is set to dark first.
+appId: in.mysalongo.app
+---
+- runFlow: {file: open.yaml, env: {LINK: "/", SEE: "Your booking.*", NAME: "60-dark-home"}}
+- scroll
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 61-dark-home-lower
+- runFlow: {file: open.yaml, env: {LINK: "/search", SEE: ".* salons", NAME: "62-dark-explore"}}
+- runFlow: {file: open.yaml, env: {LINK: "/map", SEE: "Offers only", NAME: "63-dark-map"}}
+- runFlow: {file: open.yaml, env: {LINK: "/saved", SEE: "Stillwater Spa.*", NAME: "64-dark-saved"}}
+- runFlow: {file: open.yaml, env: {LINK: "/bookings", SEE: "Upcoming", NAME: "65-dark-bookings"}}
+- runFlow: {file: open.yaml, env: {LINK: "/profile", SEE: "Riya Sen.*", NAME: "66-dark-profile"}}
+- runFlow: {file: open.yaml, env: {LINK: "/salon/ivory", SEE: "Reviews", NAME: "67-dark-salon"}}
+- runFlow: {file: open.yaml, env: {LINK: "/booking/soon", SEE: "Your check-in code", NAME: "68-dark-check-in-code"}}
+- runFlow: {file: open.yaml, env: {LINK: "/booking/move?id=demo-2", SEE: "Stylist", NAME: "69-dark-change-time"}}
+- runFlow: {file: open.yaml, env: {LINK: "/membership", SEE: "Glow Gold.*", NAME: "70-dark-memberships"}}
+- runFlow: {file: open.yaml, env: {LINK: "/try-on", SEE: "Choose from my photos", NAME: "71-dark-try-on"}}

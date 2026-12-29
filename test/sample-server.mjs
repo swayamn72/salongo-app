@@ -1,27 +1,38 @@
-// Plays back test/sample for the phone tests on GitHub. Usage: node test/sample-server.mjs [port]
+// Plays back test/sample for the phone tests on GitHub, or test/demo for the screenshot tour. Usage: node test/sample-server.mjs [port] [sample|demo]
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 const read = name => readFileSync(new URL(name, import.meta.url));
-const s = JSON.parse(read('./sample/data.json'));
+const set = process.argv[3] || 'sample';
+const s = JSON.parse(read(`./${set}/data.json`));
 // Recorded dates are moved on, so "tomorrow" is still tomorrow.
 const shift = Math.round((Date.now() + 330 * 60000 - Date.parse(s.recorded)) / 86400000 - 0.5) * 86400000;
 const fresh = text => text.replace(/\d{4}-\d\d-\d\d(?=["T])/g, d => new Date(Date.parse(d) + shift).toISOString().slice(0, 10));
+// One demo visit is always a little under an hour away, with its check-in code open.
+const soon = new Date((Math.floor(Date.now() / 900000) + 3) * 900000 + 330 * 60000).toISOString();
+const near = (key, value) => (value?.id === 'soon' && value.timeSlot ? {...value, date: soon.slice(0, 10), timeSlot: soon.slice(11, 16), otpUnlockAt: new Date(Date.now() - 60000).toISOString()} : value);
+/** The demo list answers to the city and search box, like the real one. */
+const find = (all, q) => {
+  const salons = all.data.salons.filter(x => (!q.get('city') || x.city === q.get('city')) && (!q.get('search') || JSON.stringify(x).toLowerCase().includes(q.get('search').toLowerCase())));
+  return {...all, data: {...all.data, salons, total: salons.length}};
+};
 let paid = false;
 createServer((req, res) => {
-  const {pathname: p} = new URL(req.url, 'http://x');
+  const {pathname: p, searchParams: q} = new URL(req.url, 'http://x');
   const origin = `http://${req.headers.host}`;
   const send = (type, body) => {res.writeHead(200, {'content-type': type, 'access-control-allow-origin': '*'}); res.end(body);};
-  const json = (value, status = 200) => {res.statusCode = status; res.setHeader('content-type', 'application/json'); res.end(fresh(JSON.stringify(value)).replaceAll('http://ORIGIN', origin));};
+  const json = (value, status = 200) => {res.statusCode = status; res.setHeader('content-type', 'application/json'); const text = fresh(JSON.stringify(value)).replaceAll('http://ORIGIN', origin); res.end(s.demo ? JSON.stringify(JSON.parse(text), near) : text);};
   console.log(req.method, req.url);
-  const photo = p.match(/^\/photos\/([1-6])\.jpg$/);
-  if (photo) return send('image/jpeg', read(`./sample/${photo[1]}.jpg`));
+  const photo = p.match(/^\/photos\/(1[0-4]|[1-9])\.jpg$/);
+  if (photo) return send('image/jpeg', read(`./${set}/${photo[1]}.jpg`));
   if (p === '/test/checkout.js') return send('text/javascript', `var BASE=${JSON.stringify(origin)};${read('./checkout.js')}`);
   if (p === '/test/sign') return json(s.paid);
   const path = p.replace('/api/user/', '');
   if (req.method === 'GET') {
-    if (/available-slots$/.test(path)) return json(s.get.slots);
+    if (s.demo && path === 'salons') return json(find(s.get.salons, q));
+    if (s.demo && path === 'reviews') return json(s.get[`reviews/${q.get('salonId')}`]);
+    if (/available-slots$/.test(path)) return json(s.demo ? s.get[`slots/${path.split('/')[1]}`] : s.get.slots);
     if (path === 'bookings') return json(s.get[paid ? 'bookings/paid' : 'bookings']);
-    if (path === `bookings/${s.id}`) return json(s.get.booking);
+    if (!s.demo && path === `bookings/${s.id}`) return json(s.get.booking);
     return s.get[path] ? json(s.get[path]) : json({success: false, message: 'Not found.'}, 404);
   }
   if (path.endsWith('/check')) return json({success: true, exists: true, isNewUser: false});
@@ -39,6 +50,7 @@ createServer((req, res) => {
   }
   if (path === 'memberships/booking-preview') return json(s.plan);
   if (path === 'bookings/pricing-preview') return json(s.price);
+  if (path === 'coupons/validate') return json(s.coupon);
   if (path === 'bookings') return json(s.made, 201);
   if (path.endsWith('/create-order')) return json(s.order);
   if (path.endsWith('/verify')) {paid = true; return json(s.verify);}

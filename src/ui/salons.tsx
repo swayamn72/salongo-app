@@ -104,7 +104,10 @@ export function OfferBanner({salon, width, near}: {salon: Salon; width: number; 
         <Rect width={324} height={186} fill="url(#offer)" />
         {[...Array(11).keys()].map(i => <Path key={i} d={`M${120 + i * 9} -6C${70 + i * 13} 56 ${230 + i * 9} 96 ${150 + i * 17} 194`} stroke={offer.ink} strokeOpacity={0.18} fill="none" />)}
       </Svg>
-      <Photo uri={cover(salon)} style={{position: 'absolute', right: 18, bottom: -3, width: 124, height: 164, borderTopLeftRadius: 62, borderTopRightRadius: 62, borderWidth: 3, borderColor: 'rgba(255,255,255,0.7)'}} />
+      {/* Two shapes, because iPhone cuts a photo flat inside a border this round. */}
+      <View style={{position: 'absolute', right: 18, bottom: -3, width: 124, height: 164, padding: 3, borderTopLeftRadius: 62, borderTopRightRadius: 62, backgroundColor: 'rgba(255,255,255,0.7)'}}>
+        <Photo uri={cover(salon)} style={{flex: 1, borderTopLeftRadius: 59, borderTopRightRadius: 59}} />
+      </View>
       <View style={{flex: 1, paddingLeft: 18, paddingRight: 152, justifyContent: 'center'}}>
         <T v="small" tint={offer.ink} numberOfLines={1} maxFontSizeMultiplier={1.2} style={{fontFamily: font.semi}}>{near ? 'Offer near you' : 'Offer'}</T>
         <T tint={offer.ink} numberOfLines={1} maxFontSizeMultiplier={1.1} style={{fontFamily: font.bold, fontSize: 34, lineHeight: 40, letterSpacing: -0.8}}>{salon.activeDiscount?.percentage}% off</T>

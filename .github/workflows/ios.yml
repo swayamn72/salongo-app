@@ -16,6 +16,13 @@ on:
         description: Also build the .ipa (off = only run the simulator test)
         type: boolean
         default: true
+      tour:
+        description: Take pictures of every screen with the demo data, instead of the simulator test
+        type: boolean
+        default: false
+      app_run:
+        description: Use the simulator app from this earlier run id (blank = build a new one)
+        required: false
 
 permissions:
   contents: read
@@ -148,6 +155,9 @@ jobs:
     if: ${{ inputs.test_build }}
     runs-on: macos-26
     timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v6
         with:
@@ -158,21 +168,26 @@ jobs:
           node-version: 22
 
       - run: npm ci
+        if: ${{ !inputs.app_run }}
 
       - run: npx expo prebuild --platform ios --no-install
+        if: ${{ !inputs.app_run }}
 
       - uses: actions/cache@v6
+        if: ${{ !inputs.app_run }}
         with:
           path: ~/Library/Caches/CocoaPods
           key: app-pods-${{ hashFiles('package-lock.json') }}
           restore-keys: app-pods-
 
       - run: pod install
+        if: ${{ !inputs.app_run }}
         working-directory: ios
 
       # Ad-hoc signed ("-"), not unsigned: the keychain (expo-secure-store) can
       # refuse apps that carry no signature at all.
       - name: Build for the simulator
+        if: ${{ !inputs.app_run }}
         run: |
           workspace="$(ls -d ios/*.xcworkspace)"
           xcodebuild \
@@ -184,6 +199,24 @@ jobs:
             ARCHS=arm64 \
             CODE_SIGN_IDENTITY=- \
             build
+          mkdir -p "$RUNNER_TEMP/app"
+          ditto -c -k --keepParent "$RUNNER_TEMP"/build/Build/Products/Release-iphonesimulator/*.app "$RUNNER_TEMP/app/app.zip"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.app_run }}
+        with:
+          name: SalonGo-simulator-app
+          path: ${{ runner.temp }}/app/app.zip
+          retention-days: 3
+          if-no-files-found: error
+
+      - uses: actions/download-artifact@v7
+        if: ${{ inputs.app_run }}
+        with:
+          name: SalonGo-simulator-app
+          path: ${{ runner.temp }}/app
+          run-id: ${{ inputs.app_run }}
+          github-token: ${{ github.token }}
 
       - name: Boot an iPhone
         run: |
@@ -201,11 +234,14 @@ jobs:
           port="$(node -p 'new URL(process.env.EXPO_PUBLIC_API_URL).port || 80')"
           sudo ifconfig lo0 alias "$host"
           mkdir -p "$RUNNER_TEMP/screens"
-          nohup node test/sample-server.mjs "$port" > "$RUNNER_TEMP/screens/server.log" 2>&1 &
+          nohup node test/sample-server.mjs "$port" ${{ inputs.tour && 'demo' || 'sample' }} > "$RUNNER_TEMP/screens/server.log" 2>&1 &
           curl -sf --retry 30 --retry-delay 1 --retry-connrefused "$EXPO_PUBLIC_API_URL/api/user/salons" | head -c 100
 
       - name: Install the app
-        run: xcrun simctl install "$UDID" "$RUNNER_TEMP"/build/Build/Products/Release-iphonesimulator/*.app
+        run: |
+          mkdir "$RUNNER_TEMP/install"
+          ditto -x -k "$RUNNER_TEMP/app/app.zip" "$RUNNER_TEMP/install"
+          xcrun simctl install "$UDID" "$RUNNER_TEMP"/install/*.app
 
       # The checksum is the one published with the release as checksums_sha256.txt.
       # Maestro needs Java 17 or newer, which the runner image includes.
@@ -223,6 +259,7 @@ jobs:
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
 
       - name: Run the UI flows
+        if: ${{ !inputs.tour }}
         timeout-minutes: 30
         env:
           MAESTRO_CLI_NO_ANALYTICS: 1
@@ -237,6 +274,25 @@ jobs:
               --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \
               "test/phone/$flow.yaml"
           done
+
+      - name: Take pictures of every screen
+        if: ${{ inputs.tour }}
+        timeout-minutes: 30
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: 1
+          MAESTRO_DISABLE_UPDATE_CHECK: "true"
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000
+        run: |
+          out="$RUNNER_TEMP/screens"
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          bad=0
+          for flow in start screens dark; do
+            xcrun simctl ui "$UDID" appearance "$([ "$flow" = dark ] && echo dark || echo light)"
+            maestro --udid "$UDID" test \
+              --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \
+              "test/phone/tour/$flow.yaml" || bad=1
+          done
+          exit $bad
 
       - name: Collect logs
         if: always() && env.UDID != ''

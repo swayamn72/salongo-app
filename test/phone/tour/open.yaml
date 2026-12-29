@@ -1,0 +1,11 @@
+# Opens one screen from a cold start and takes its picture. Never fails, so one bad screen does not lose the rest.
+appId: in.mysalongo.app
+---
+- stopApp
+- openLink: "in.mysalongo.app://${LINK}"
+# iPhone asks before a link opens an app.
+- extendedWaitUntil: {visible: "Open|${SEE}", timeout: 20000, optional: true}
+- runFlow: {when: {visible: "Open"}, commands: [{tapOn: "Open"}]}
+- extendedWaitUntil: {visible: "${SEE}", timeout: 20000, optional: true}
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: ${NAME}
