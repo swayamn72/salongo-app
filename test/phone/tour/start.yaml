@@ -39,6 +39,10 @@ appId: in.mysalongo.app
 - takeScreenshot: 08-code
 - inputText: "123456"
 - extendedWaitUntil: {visible: "Stylist", timeout: 20000}
+# The recorded booking is for tomorrow, so pick that day here too. Its label looks like "Fri 1".
+- evalScript: ${const d = new Date(Date.now() + 330 * 60000 + 86400000); output.tomorrow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + d.getUTCDate()}
+- tapOn: "${output.tomorrow}"
+- extendedWaitUntil: {visible: "Stylist", timeout: 20000}
 - scrollUntilVisible: {element: "11:00 AM", direction: DOWN, centerElement: true}
 - tapOn: "11:00 AM"
 - waitForAnimationToEnd: {timeout: 4000}

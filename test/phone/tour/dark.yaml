@@ -2,7 +2,7 @@
 appId: in.mysalongo.app
 ---
 - runFlow: {file: open.yaml, env: {LINK: "/", SEE: "Your booking.*", NAME: "60-dark-home"}}
-- scroll
+- scrollUntilVisible: {element: "Try a hairstyle on your photo", direction: DOWN, optional: true}
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 61-dark-home-lower
 - runFlow: {file: open.yaml, env: {LINK: "/search", SEE: ".* salons", NAME: "62-dark-explore"}}
