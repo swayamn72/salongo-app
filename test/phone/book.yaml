@@ -50,7 +50,8 @@ appId: in.mysalongo.app
 - extendedWaitUntil: {visible: "Pay ₹.*", timeout: 20000}
 - takeScreenshot: 05-review
 - tapOn: "Pay ₹.*"
-- extendedWaitUntil: {visible: "Pretend payment", timeout: 30000}
+# A busy test machine once took 33 seconds just to start the web page engine.
+- extendedWaitUntil: {visible: "Pretend payment", timeout: 90000}
 - takeScreenshot: 06-payment
 - tapOn: "Pay now"
 - extendedWaitUntil: {visible: "You are booked", timeout: 20000}

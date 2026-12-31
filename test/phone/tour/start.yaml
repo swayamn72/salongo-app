@@ -60,7 +60,8 @@ appId: in.mysalongo.app
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 12-review-with-coupon
 - tapOn: "Pay ₹.*"
-- extendedWaitUntil: {visible: "Pretend payment", timeout: 30000}
+# A busy test machine once took 33 seconds just to start the web page engine.
+- extendedWaitUntil: {visible: "Pretend payment", timeout: 90000}
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 13-payment
 - tapOn: "Pay now"
