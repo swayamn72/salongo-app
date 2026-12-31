@@ -7,6 +7,7 @@ import {Page} from '@/ui/Glass';
 import {Bone, Failed, Notice, T, usePull} from '@/ui/kit';
 import {SalonCard} from '@/ui/salons';
 import {edge, useColors} from '@/ui/theme';
+import {Visit} from '@/ui/Visit';
 
 export default function Saved() {
   const c = useColors();
@@ -21,6 +22,7 @@ export default function Saved() {
         renderItem={({item}) => <View style={{paddingBottom: 14}}><SalonCard salon={item} /></View>}
         ListEmptyComponent={!signed ? <Notice icon="heart" title="Keep your favourites here" text="Sign in, then tap the heart on any salon." action="Sign in" onPress={() => router.push('/sign-in')} />
           : q.isPending ? <Bone height={270} /> : q.isError ? <Failed error={q.error} retry={q.refetch} /> : <Notice icon="heart" title="Nothing saved yet" text="Tap the heart on a salon to keep it here." action="Find a salon" onPress={() => router.navigate('/search')} />} />
+      <Visit />
     </Page>
   );
 }

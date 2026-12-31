@@ -1,9 +1,9 @@
-import {origin, phone, press, see, shot, step, test} from './kit.mjs';
+import {origin, phone, press, see, sheet, sheetIs, shot, small, step, test} from './kit.mjs';
 const mobile = `90${String(Date.now()).slice(-8)}`;
 await test(async () => {
   const page = await phone();
   await step('choose services as a guest', async () => {
-    await page.goto(origin + '/salon/glow'); await see(page, 'Hair spa');
+    await page.goto(origin + '/salon/glow'); await press(page, /^Hair, /);
     await press(page, /^Haircut and styling/, 'checkbox'); await press(page, /^Hair spa/, 'checkbox'); await see(page, '2 services'); await shot(page, '20-chosen');
     await press(page, /Choose time/);
   });
@@ -25,24 +25,18 @@ await test(async () => {
   const frame = page.frameLocator('iframe[title=Payment]').last();
   await step('failed payment, then paid', async () => {
     await frame.getByText('Fail', {exact: true}).click(); await see(page, 'Not paid yet'); await shot(page, '27-not-paid');
-    await press(page, 'Try again'); await frame.getByText('Pay now').click(); await see(page, 'You are booked'); await shot(page, '28-done');
+    await press(page, 'Try again'); await frame.getByText('Pay now').click(); await see(page, 'You are booked'); await sheetIs(page, true); await shot(page, '28-done');
+    for (const text of ['Advance paid', 'Pending at salon', 'Check-in OTP', 'Unlocks 15 minutes before your appointment', 'Haircut and styling, Hair spa']) await see(page, text);
+    const top = (await sheet(page).boundingBox()).y / 852; if (top < 0.48 || top > 0.56) throw new Error('the sheet should cover about half: starts at ' + top);
   });
-  await step('booking details', async () => {await press(page, 'View booking'); await see(page, 'Confirmed'); await page.waitForTimeout(700); await shot(page, '29-booking');});
-  const popup = () => page.getByRole('button', {name: /^Your booking, Glow Studio/}).filter({visible: true});
-  await step('shows on the home screen until crossed off', async () => {
-    const at = page.url(); await page.goto(origin); await popup().waitFor(); await shot(page, '291-popup');
-    await popup().click(); await see(page, 'Confirmed'); await page.goto(origin); await popup().waitFor();
-    await press(page, 'Hide this booking'); await popup().waitFor({state: 'detached'});
-    await page.reload(); await see(page, 'Hi Asha'); await page.waitForTimeout(1500); if (await popup().count()) throw new Error('a hidden booking came back');
-    await page.goto(at);
-  });
+  await step('booking details', async () => {await small(page); await shot(page, '281-done-small'); await sheet(page).click(); await sheetIs(page, true); await press(page, 'Booking details'); await see(page, 'Confirmed'); await page.waitForTimeout(700); await shot(page, '29-booking');});
   await step('move it', async () => {
     await press(page, 'Change time'); await times().first().waitFor(); await times().last().click(); await shot(page, '30-move');
     await press(page, 'Change time'); await see(page, /with Priya|Any stylist/); await page.waitForTimeout(1200); await shot(page, '31-moved');
   });
-  await step('comes back once the time changes', async () => {const at = page.url(); await page.goto(origin); await popup().waitFor(); await page.goto(at);});
+  await step('sheet shows the new time', async () => {const at = page.url(); await page.goto(origin); await sheetIs(page, true); await page.goto(at);});
   await step('cancel it', async () => {
     await press(page, /Cancel booking/); await see(page, 'You will get back'); await shot(page, '32-cancel'); await page.waitForTimeout(500); await press(page, 'Cancel booking'); await see(page, 'Cancelled'); await shot(page, '33-cancelled');
   });
-  await step('gone after cancelling', async () => {await page.goto(origin); await see(page, 'Hi Asha'); await page.waitForTimeout(1500); if (await popup().count()) throw new Error('a cancelled booking still shows');});
+  await step('gone after cancelling', async () => {await page.goto(origin); await see(page, 'Hi Asha'); await page.waitForTimeout(1500); if (await sheet(page).count()) throw new Error('a cancelled booking still shows');});
 });

@@ -1,42 +1,14 @@
-import {useQuery} from '@tanstack/react-query';
 import {router, Stack, useLocalSearchParams} from 'expo-router';
 import {Linking, View} from 'react-native';
-import {get} from '@/lib/api';
-import {clock, clockAt, day, rupees, slotTime} from '@/lib/format';
-import {useNow} from '@/lib/now';
+import {clock, day, rupees, slotTime} from '@/lib/format';
 import {useBooking, useSalon} from '@/lib/queries';
 import {isExpired, professional, statusOf, toneColors} from '@/lib/status';
 import type {Booking} from '@/lib/types';
 import {directions} from '@/app/salon/[id]';
+import {CheckIn, Hold} from '@/ui/CheckIn';
 import {Foot} from '@/ui/Foot';
 import {Bone, Button, Card, Failed, Line, Notice, Price, Row, T, Tag, usePull} from '@/ui/kit';
-import {font, useColors} from '@/ui/theme';
-
-type Code = {locked: boolean; unlockAt?: string | null; expired?: boolean; otp?: string; otpCode?: string; code?: string};
-function CheckIn({b}: {b: Booking}) {
-  const c = useColors();
-  const now = useNow(15000);
-  const opens = b.otpUnlockAt ? new Date(b.otpUnlockAt).getTime() : slotTime(b.date, b.timeSlot) - 15 * 60000;
-  const open = now >= opens;
-  // Asked for again now and then: too many wrong tries at the salon make a new code.
-  const q = useQuery({queryKey: ['code', b.id, open], enabled: open, staleTime: 0, refetchInterval: 20000, queryFn: () => get<Code>(`/api/user/bookings/${b.id}/otp`)});
-  const code = q.data?.otp ?? q.data?.otpCode ?? q.data?.code;
-  return (
-    <View style={{borderRadius: 20, borderCurve: 'continuous', borderWidth: 1.5, borderColor: code ? c.accent : c.line, backgroundColor: c.card, padding: 18, alignItems: 'center', gap: 6}}>
-      <T>Your check-in code</T>
-      {code ? <><T selectable maxFontSizeMultiplier={1.1} accessibilityLabel={code.split('').join(' ')} style={{fontFamily: font.bold, fontSize: 48, lineHeight: 58, letterSpacing: 12, paddingLeft: 12}}>{code}</T><T v="small">Show this when you arrive</T></>
-        : q.data?.expired ? <T v="small" style={{textAlign: 'center'}}>This code has ended. Please speak to the salon.</T>
-        : <><T v="title" tint={c.muted}>{open ? 'Getting your code' : `Opens at ${clockAt(opens)}`}</T><T v="small" style={{textAlign: 'center'}}>It appears here 15 minutes before your visit.</T></>}
-    </View>
-  );
-}
-
-function Hold({b}: {b: Booking}) {
-  const c = useColors();
-  const now = useNow(1000);
-  const left = Math.max(0, Math.floor((new Date(b.pendingUntil!).getTime() - now) / 1000));
-  return <View style={{borderRadius: 18, backgroundColor: c.waitTint, padding: 16}}><T tint={c.wait} style={{fontFamily: font.semi}}>{left ? `Pay within ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} to keep this time.` : 'This time is no longer held.'}</T></View>;
-}
+import {useColors} from '@/ui/theme';
 
 function note(b: Booking) {
   if (b.status === 'reschedule_requested' && b.rescheduleRequest) return `You asked to move to ${day(b.rescheduleRequest.newDate)}, ${clock(b.rescheduleRequest.newTime)}. The salon will answer soon.`;
@@ -92,8 +64,8 @@ export default function BookingScreen() {
         {b.originalTotal > b.finalTotal && <Price label={b.isMembership ? b.planName || 'Membership' : 'Offer'} amount={`-${rupees(b.originalTotal - b.finalTotal)}`} />}
         {b.appliedCoupon && <Price label={`Coupon ${b.appliedCoupon.code}`} amount={`-${rupees(b.appliedCoupon.discountAmount)}`} />}
         <Line gap={2} />
-        {b.advanceAmount > 0 && <Price label={b.paymentStatus === 'paid' ? 'Paid online' : 'Pay online'} amount={rupees(b.advanceAmount)} />}
-        {!['cancelled', 'rejected', 'expired', 'no_show'].includes(statusKey) && <Price label="At the salon" amount={rupees(b.remainingAmount)} />}
+        {b.advanceAmount > 0 && <Price label={b.paymentStatus === 'paid' ? 'Advance paid' : 'Advance to pay'} amount={rupees(b.advanceAmount)} />}
+        {!['cancelled', 'rejected', 'expired', 'no_show'].includes(statusKey) && <Price label="Pending at salon" amount={rupees(b.remainingAmount)} />}
       </Card>
       {(live || pending) && <View style={{gap: 4}}>
         {live && minutesLeft > 15 && <Button kind="outline" title="Change time" onPress={() => router.push({pathname: '/booking/move', params})} />}

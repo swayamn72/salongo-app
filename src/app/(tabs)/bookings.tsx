@@ -13,6 +13,7 @@ import {Icon} from '@/ui/Icon';
 import {Bone, Button, Failed, Notice, Photo, Section, T, Tap, usePull} from '@/ui/kit';
 import {BookAgain, visited} from '@/ui/salons';
 import {edge, font, useColors} from '@/ui/theme';
+import {Visit} from '@/ui/Visit';
 
 function BookingCard({b, image}: {b: Booking; image?: string}) {
   const c = useColors();
@@ -93,6 +94,7 @@ export default function Bookings() {
         ListEmptyComponent={!signed ? <Notice icon="calendar" title="Your bookings live here" text="Sign in to see them, or to make your first one." action="Sign in" onPress={() => router.push('/sign-in')} />
           : q.isPending ? <View style={{gap: 14}}><Bone height={124} /><Bone height={124} /></View> : q.isError ? <Failed error={q.error} retry={q.refetch} />
           : tab === 'Past' ? <Notice icon="clock" title="No past visits" /> : tab === 'Cancelled' ? <Notice icon="check" title="Nothing cancelled" /> : <Notice icon="calendar" title="Nothing booked yet" text="Find a salon you like and pick a time." action="Find a salon" onPress={() => router.navigate('/')} />} />
+      <Visit />
     </Page>
   );
 }

@@ -14,6 +14,7 @@ import {KeyboardProvider} from 'react-native-keyboard-controller';
 import {useAppearance} from '@/lib/appearance';
 import {usePrefs} from '@/lib/prefs';
 import {client} from '@/lib/queries';
+import {expand} from '@/lib/visit';
 import {Page} from '@/ui/Glass';
 import {font, useColors, useDark} from '@/ui/theme';
 
@@ -63,6 +64,15 @@ export default function Layout() {
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const sub = AppState.addEventListener('change', state => focusManager.setFocused(state === 'active'));
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
+    let away = false;
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'background') away = true;
+      // Coming back to the app shows the current appointment in full again.
+      else if (state === 'active' && away) {away = false; expand();}
+    });
     return () => sub.remove();
   }, []);
   if (!ready) return null;

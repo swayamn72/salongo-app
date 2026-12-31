@@ -18,11 +18,23 @@ appId: in.mysalongo.app
 - extendedWaitUntil: {visible: "Hyderabad", timeout: 15000}
 - tapOn: "Hyderabad"
 - extendedWaitUntil: {visible: "Search salons or services", timeout: 20000}
+- extendedWaitUntil: {visible: "Top services", timeout: 20000, optional: true}
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 04-home-guest
-- runFlow: {file: open.yaml, env: {LINK: "/salon/glow", SEE: "Haircut and styling.*", NAME: "05-salon"}}
+- runFlow: {file: open.yaml, env: {LINK: "/salon/glow", SEE: "Services", NAME: "05-salon"}}
+- scrollUntilVisible: {element: "Threading, .*", direction: DOWN, centerElement: true}
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 052-categories
+- scrollUntilVisible: {element: "Hair, Women, .*", direction: UP, centerElement: true}
+- tapOn: "Hair, Women, .*"
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 053-hair-open
 - scrollUntilVisible: {element: "Haircut and styling.*", direction: DOWN, centerElement: true}
 - tapOn: "Haircut and styling.*"
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 054-hair-chosen
+- scrollUntilVisible: {element: "Facial & Skin Care, .*", direction: DOWN, centerElement: true, timeout: 40000}
+- tapOn: "Facial & Skin Care, .*"
 - scrollUntilVisible: {element: "Classic facial.*", direction: DOWN, centerElement: true}
 - tapOn: "Classic facial.*"
 - waitForAnimationToEnd: {timeout: 4000}
@@ -70,9 +82,15 @@ appId: in.mysalongo.app
 - takeScreenshot: 13-payment
 - tapOn: "Pay now"
 - extendedWaitUntil: {visible: "You are booked", timeout: 20000}
+- extendedWaitUntil: {visible: "Booking details", timeout: 15000, optional: true}
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 14-booked
-- tapOn: "View booking"
+- tapOn: "Your booking, .*"
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 141-booked-small
+- tapOn: "Your booking, .*"
+- extendedWaitUntil: {visible: "Booking details", timeout: 10000}
+- tapOn: "Booking details"
 - extendedWaitUntil: {visible: "Confirmed", timeout: 15000}
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 15-new-booking

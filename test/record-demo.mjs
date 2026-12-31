@@ -19,7 +19,7 @@ const day = n => new Date(Date.now() + 330 * 60000 + n * 86400000).toISOString()
 const get = {};
 const keep = async (key, path = key) => {get[key] = await call('GET', path);};
 await keep('salons', 'salons?limit=50');
-for (const p of ['salons/trending', 'salons/category-availability', 'auth/me', 'bookings', 'memberships', 'memberships/plan-1', 'notifications', 'wishlist', 'try-on']) await keep(p);
+for (const p of ['services/top', 'salons/trending', 'salons/category-availability', 'auth/me', 'bookings', 'memberships', 'memberships/plan-1', 'notifications', 'wishlist', 'try-on']) await keep(p);
 await keep('salons/suggest', 'salons/suggest?q=beard');
 for (const {id} of get.salons.data.salons) {
   await keep(`salons/${id}`);

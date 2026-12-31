@@ -12,7 +12,7 @@ export const client = new QueryClient({
 
 export const useSignedIn = () => !!session.useValue();
 // Everything else belongs to one person and must not outlive their sign-in.
-const PUBLIC = ['salons', 'salon', 'trending', 'categories', 'cities', 'reviews', 'cover'];
+const PUBLIC = ['salons', 'salon', 'top', 'trending', 'categories', 'cities', 'reviews', 'cover'];
 /** Resets instead of clearing: screens under this one stay mounted and must load again. */
 const forget = () => client.resetQueries({predicate: q => !PUBLIC.includes(String(q.queryKey[0]))});
 export async function signedIn(token: string) {
@@ -41,6 +41,12 @@ export function useSalons(filters: Filters & {search?: string}, enabled = true) 
   });
 }
 export const useTrending = () => useQuery({queryKey: ['trending'], staleTime: 300000, queryFn: () => get<{salons: Salon[]}>('/api/user/salons/trending?limit=8').then(d => d.salons)});
+/** What people book most, by name. Salons spell the same service differently, so "Hair Cut" and "Haircut" count once. */
+export const useTopServices = () => useQuery({queryKey: ['top'], staleTime: 300000, queryFn: async () => {
+  const {services} = await get<{services: {name: string}[]}>('/api/user/services/top?limit=30');
+  const plain = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return services.map(s => s.name.trim()).filter((name, i, all) => name && all.findIndex(x => plain(x) === plain(name)) === i).slice(0, 16);
+}});
 export const useCategories = () => useQuery({queryKey: ['categories'], staleTime: 300000, queryFn: () => get<{categories: string[]}>('/api/user/salons/category-availability').then(d => d.categories.sort())});
 export const useCities = () => useQuery({queryKey: ['cities'], staleTime: 300000, queryFn: async () => {
   const {salons} = await get<List>('/api/user/salons?limit=50');

@@ -4,8 +4,16 @@ appId: in.mysalongo.app
 - launchApp: {stopApp: true}
 - extendedWaitUntil: {visible: "Search salons or services", timeout: 60000}
 - extendedWaitUntil: {visible: "Your booking.*", timeout: 20000}
-- waitForAnimationToEnd
-- takeScreenshot: 09-home-popup
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: 09-home-sheet
+# Made small, it opens again when the app is reopened.
+- tapOn: "Your booking, .*"
+- extendedWaitUntil: {notVisible: "Booking details", timeout: 10000}
+- pressKey: Home
+- launchApp: {stopApp: false}
+- extendedWaitUntil: {visible: "Booking details", timeout: 20000}
+- tapOn: "Your booking, .*"
+- extendedWaitUntil: {notVisible: "Booking details", timeout: 10000}
 - tapOn: {text: "Profile.*", index: 0}
 - extendedWaitUntil: {visible: "Riya Sen.*", timeout: 15000}
 - takeScreenshot: 09-profile
@@ -20,20 +28,18 @@ appId: in.mysalongo.app
 - launchApp: {stopApp: true}
 - extendedWaitUntil: {visible: "Search salons or services", timeout: 60000}
 - extendedWaitUntil: {visible: "Your booking.*", timeout: 20000}
-- waitForAnimationToEnd
+- waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 12-home-dark
 - tapOn: {text: "Explore.*", index: 0}
-- waitForAnimationToEnd
+- waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 13-search-dark
-# The booking popup stays put while the page scrolls, and shows the next booking when one is crossed off.
+# The strip stays put while the page scrolls.
 - launchApp: {stopApp: true}
 - extendedWaitUntil: {visible: "Search salons or services", timeout: 60000}
-- extendedWaitUntil: {visible: "Your booking.*", timeout: 20000}
-- waitForAnimationToEnd
+- extendedWaitUntil: {visible: "Your booking, Stillwater Spa.*", timeout: 20000}
+- tapOn: "Your booking, .*"
+- extendedWaitUntil: {notVisible: "Booking details", timeout: 10000}
 - scroll
-- waitForAnimationToEnd
+- waitForAnimationToEnd: {timeout: 4000}
+- assertVisible: "Your booking, Stillwater Spa.*"
 - takeScreenshot: 14-home-scrolled
-- tapOn: "Hide this booking"
-- extendedWaitUntil: {notVisible: "Your booking, Stillwater Spa.*", timeout: 10000}
-- extendedWaitUntil: {visible: "Your booking, Brass & Blade.*", timeout: 10000}
-- takeScreenshot: 15-home-hidden

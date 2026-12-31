@@ -22,6 +22,10 @@ export const shot = async (page, name) => {if (shots) {await page.waitForTimeout
 // Screens underneath stay mounted, so the last visible match is the one on top.
 export const press = (page, name, role = 'button') => page.getByRole(role, {name}).filter({visible: true}).last().click();
 export const see = (page, text) => page.getByText(text).filter({visible: true}).last().waitFor();
+/** The current appointment's sheet. Its top row opens it and makes it small. */
+export const sheet = page => page.getByRole('button', {name: /^Your booking, /}).filter({visible: true}).last();
+export const sheetIs = async (page, open) => {await page.locator(`[aria-label^="Your booking, "][aria-expanded="${open}"]`).filter({visible: true}).last().waitFor(); await page.waitForTimeout(450);};
+export const small = async page => {await sheetIs(page, true); await sheet(page).click(); await sheetIs(page, false);};
 export async function signIn(page, phone = '9876543210') {
   await page.goto(origin + '/sign-in');
   await page.getByLabel('Phone number').fill(phone);

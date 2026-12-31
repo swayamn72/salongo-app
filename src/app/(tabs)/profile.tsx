@@ -7,6 +7,7 @@ import {signOut, useMe, useNotes, useSignedIn} from '@/lib/queries';
 import {Page} from '@/ui/Glass';
 import {Avatar, Bone, Button, Card, Row, T, Tap} from '@/ui/kit';
 import {edge, font, useColors} from '@/ui/theme';
+import {Visit} from '@/ui/Visit';
 
 const phoneText = (p?: string) => (p ? p.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2') : '');
 export default function Profile() {
@@ -42,6 +43,7 @@ export default function Profile() {
         {TEST_BUILD && <Card style={{paddingVertical: 2}}><Row icon="server" title="Test server" last onPress={() => router.push('/account/server')} /></Card>}
         {signed && <Card style={{paddingVertical: 2}}><Tap accessibilityLabel="Sign out" onPress={signOut} style={{minHeight: 56, justifyContent: 'center'}}><T tint={c.bad} style={{fontFamily: font.semi}}>Sign out</T></Tap></Card>}
       </ScrollView>
+      <Visit />
     </Page>
   );
 }

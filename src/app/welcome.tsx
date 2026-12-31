@@ -25,7 +25,7 @@ const big = {fontFamily: font.bold, fontSize: 38, lineHeight: 44} as const;
 /** Streets drawn in the app's own colours, with the logo where the customer is. */
 function Streets({height}: {height: number}) {
   const c = useColors();
-  const pin = (left: string, top: string, delay: number, icon: 'scissors' | 'nails' | 'spa' | 'beard') => (
+  const pin = (left: string, top: string, delay: number, icon: 'scissors' | 'nails' | 'skin' | 'beard') => (
     <Animated.View key={icon} entering={move(ZoomIn.delay(delay))} style={{position: 'absolute', left: left as '10%', top: top as '10%', width: 44, height: 44, borderRadius: 22, backgroundColor: c.accent, borderWidth: 3, borderColor: c.solid, alignItems: 'center', justifyContent: 'center'}}><Icon name={icon} size={20} tint={c.onAccent} /></Animated.View>
   );
   return (
@@ -34,7 +34,7 @@ function Streets({height}: {height: number}) {
         <Rect x={214} y={18} width={92} height={62} rx={20} fill={c.blob} /><Rect x={24} y={172} width={84} height={70} rx={20} fill={c.blob} />
         {['M-10 96C70 70 130 150 350 112', 'M96-10C120 80 60 170 130 280', 'M-10 210C90 160 210 240 350 196', 'M236-10C190 90 260 180 226 280', 'M-10 30 350 60'].map((d, i) => <Path key={d} d={d} stroke={c.solid} strokeWidth={i < 2 ? 13 : 8} fill="none" />)}
       </Svg>
-      {pin('14%', '20%', 350, 'scissors')}{pin('74%', '26%', 450, 'nails')}{pin('20%', '68%', 550, 'spa')}{pin('70%', '66%', 650, 'beard')}
+      {pin('14%', '20%', 350, 'scissors')}{pin('74%', '26%', 450, 'nails')}{pin('20%', '68%', 550, 'skin')}{pin('70%', '66%', 650, 'beard')}
       <Animated.View entering={move(ZoomIn.delay(150))} style={{position: 'absolute', left: '50%', top: '50%', marginLeft: -42, marginTop: -42}}><Badge size={84} /></Animated.View>
     </View>
   );
@@ -97,10 +97,10 @@ export default function Welcome() {
               {kinds.map((k, i) => {
                 const on = liked.includes(k.name);
                 return (
-                  <Animated.View key={k.name} entering={move(FadeInDown.delay(80 + i * 60))} style={{width: i < 2 ? '48%' : '30.6%', flexGrow: 1}}>
+                  <Animated.View key={k.name} entering={move(FadeInDown.delay(80 + i * 60))} style={{width: '48%', flexGrow: 1}}>
                     <Tap accessibilityRole="checkbox" accessibilityLabel={k.name} accessibilityState={{checked: on}} onPress={() => {haptic.tap(); setLiked(on ? liked.filter(x => x !== k.name) : [...liked, k.name]);}}
-                      style={{height: Math.max(118, tall * (i < 2 ? 0.215 : 0.18)), borderRadius: 28, borderCurve: 'continuous', backgroundColor: on ? c.accent : c.tint, alignItems: 'center', justifyContent: 'center', gap: 10}}>
-                      <Icon name={k.icon} size={i < 2 ? 46 : 38} weight={1.4} tint={on ? c.onAccent : c.accent} /><T v="strong" tint={on ? c.onAccent : c.text}>{k.name}</T>
+                      style={{height: Math.max(124, tall * 0.21), borderRadius: 28, borderCurve: 'continuous', backgroundColor: on ? c.accent : c.tint, alignItems: 'center', justifyContent: 'center', gap: 10}}>
+                      <Icon name={k.icon} size={46} weight={1.4} tint={on ? c.onAccent : c.accent} /><T v="strong" tint={on ? c.onAccent : c.text}>{k.name}</T>
                       {on && <View style={{position: 'absolute', top: 12, right: 12}}><Icon name="check" size={20} tint={c.onAccent} weight={2.4} /></View>}
                     </Tap>
                   </Animated.View>

@@ -1,6 +1,6 @@
 export type Discount = {id: string; percentage: number; discountType: string; applicableServiceIds: string[]};
 export type Service = {id: string; name: string; price: number; duration?: string; description?: string; gender?: string; category?: string};
-export type Combo = {id: string; name: string; price?: number; comboPrice?: number; originalTotal?: number; description?: string; totalDuration?: string; totalDurationMinutes?: number; services?: Service[]};
+export type Combo = {id: string; name: string; price?: number; comboPrice?: number; originalTotal?: number; description?: string; totalDuration?: string; totalDurationMinutes?: number; genderTags?: string[]; services?: Service[]};
 export type Review = {id: string; userName: string; rating: number; comment?: string; verified?: boolean; createdAt?: unknown; partnerReply?: string | null};
 export type Chair = {chairNumber: number | string; barberName: string; experience?: string; gender?: 'M' | 'F' | null};
 export type Salon = {

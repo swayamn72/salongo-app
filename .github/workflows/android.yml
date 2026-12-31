@@ -15,6 +15,10 @@ on:
       apk_run:
         description: Only test the .apk from this earlier run id (blank = build a new one)
         required: false
+      tour:
+        description: Also take pictures of every screen with the demo data, on a second phone
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -104,10 +108,14 @@ jobs:
     needs: apk
     if: ${{ !cancelled() && inputs.test_build && (inputs.apk_run || needs.apk.result == 'success') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     permissions:
       contents: read
       actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.tour && '["tests", "tour"]' || '["tests"]') }}
     env:
       # avdmanager and the emulator otherwise look in different folders on this runner.
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -187,7 +195,7 @@ jobs:
           port="$(node -p 'new URL(process.env.EXPO_PUBLIC_API_URL).port || 80')"
           sudo ip addr add "$host/32" dev lo
           mkdir -p "$RUNNER_TEMP/screens"
-          nohup node test/sample-server.mjs "$port" > "$RUNNER_TEMP/screens/server.log" 2>&1 &
+          nohup node test/sample-server.mjs "$port" ${{ matrix.part == 'tour' && 'demo' || 'sample' }} > "$RUNNER_TEMP/screens/server.log" 2>&1 &
           curl -sf --retry 30 --retry-delay 1 --retry-connrefused "$EXPO_PUBLIC_API_URL/api/user/salons" | head -c 100
 
       - name: Launch
@@ -201,6 +209,7 @@ jobs:
           adb shell pidof "$APP_ID" || { echo "::error::The app is not running"; adb logcat -d -b crash; exit 1; }
 
       - name: Run the UI flows
+        if: ${{ matrix.part == 'tests' }}
         timeout-minutes: 30
         env:
           MAESTRO_CLI_NO_ANALYTICS: 1
@@ -215,6 +224,29 @@ jobs:
               "test/phone/$flow.yaml"
           done
 
+      - name: Take pictures of every screen
+        if: ${{ matrix.part == 'tour' }}
+        timeout-minutes: 45
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: 1
+          MAESTRO_DISABLE_UPDATE_CHECK: "true"
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
+        run: |
+          out="$RUNNER_TEMP/screens"
+          # Android's own demo mode gives a tidy status bar.
+          adb shell settings put global sysui_demo_allowed 1
+          bar() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+          bar enter; bar clock -e hhmm 0941; bar battery -e level 100 -e plugged false; bar notifications -e visible false
+          bar network -e wifi show -e level 4; bar network -e mobile show -e datatype none -e level 4
+          bad=0
+          for flow in start screens dark; do
+            adb shell cmd uimode night "$([ "$flow" = dark ] && echo yes || echo no)"
+            maestro test \
+              --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \
+              "test/phone/tour/$flow.yaml" || bad=1
+          done
+          exit $bad
+
       - name: Collect logs
         if: always()
         timeout-minutes: 2
@@ -225,6 +257,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: android-screens
+          name: android-screens-${{ matrix.part }}
           path: ${{ runner.temp }}/screens
           retention-days: 14

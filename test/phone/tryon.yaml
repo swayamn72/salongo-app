@@ -5,6 +5,9 @@ appId: in.mysalongo.app
 - runFlow: {when: {platform: Android}, commands: [{addMedia: ["../sample/2.jpg"]}]}
 - launchApp: {stopApp: true}
 - extendedWaitUntil: {visible: "Search salons or services", timeout: 60000}
+- extendedWaitUntil: {visible: "Your booking, .*", timeout: 20000}
+- tapOn: "Your booking, .*"
+- extendedWaitUntil: {notVisible: "Booking details", timeout: 10000}
 - scrollUntilVisible: {element: "Try a hairstyle on your photo", direction: DOWN, centerElement: true}
 - tapOn: "Try a hairstyle on your photo"
 - extendedWaitUntil: {visible: "Choose from my photos", timeout: 15000}

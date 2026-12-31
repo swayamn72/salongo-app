@@ -17,6 +17,8 @@ appId: in.mysalongo.app
 - tapOn: "Hyderabad"
 - extendedWaitUntil: {visible: "Search salons or services", timeout: 20000}
 - waitForAnimationToEnd
+- extendedWaitUntil: {visible: "Top services", timeout: 15000}
+- assertNotVisible: "Spa salons"
 - takeScreenshot: 01-home
 - scrollUntilVisible: {element: "Map, .*", direction: DOWN, centerElement: true}
 - takeScreenshot: 01-home-lower
@@ -32,6 +34,10 @@ appId: in.mysalongo.app
 - tapOn: "Brass & Blade.*"
 - extendedWaitUntil: {visible: "Reviews", timeout: 20000}
 - takeScreenshot: 02-salon
+# Categories first. Their services show once one is opened.
+- scrollUntilVisible: {element: "Hair, .*", direction: DOWN, centerElement: true}
+- assertNotVisible: "Classic haircut.*"
+- tapOn: "Hair, .*"
 - scrollUntilVisible: {element: "Classic haircut.*", direction: DOWN, centerElement: true}
 - tapOn: "Classic haircut.*"
 - tapOn: "Choose time"
@@ -55,7 +61,16 @@ appId: in.mysalongo.app
 - takeScreenshot: 06-payment
 - tapOn: "Pay now"
 - extendedWaitUntil: {visible: "You are booked", timeout: 20000}
+# The appointment opens by itself. Swiping it down leaves a strip, and swiping up opens it again.
+- extendedWaitUntil: {visible: "Booking details", timeout: 15000}
+- assertVisible: "Unlocks 15 minutes before your appointment"
 - takeScreenshot: 07-booked
-- tapOn: "View booking"
+- swipe: {from: {text: "Your booking, .*"}, direction: DOWN}
+- extendedWaitUntil: {notVisible: "Booking details", timeout: 10000}
+- assertVisible: "Your booking, .*"
+- takeScreenshot: 07-booked-small
+- swipe: {from: {text: "Your booking, .*"}, direction: UP}
+- extendedWaitUntil: {visible: "Booking details", timeout: 10000}
+- tapOn: "Booking details"
 - extendedWaitUntil: {visible: "Confirmed", timeout: 15000}
 - takeScreenshot: 08-booking

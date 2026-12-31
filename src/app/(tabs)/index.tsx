@@ -5,15 +5,16 @@ import Animated, {FadeInDown} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {filters, text} from '@/lib/filters';
 import {haptic} from '@/lib/haptics';
-import {explore, kinds} from '@/lib/kinds';
+import {explore, exploreService, kinds} from '@/lib/kinds';
 import {picks, welcomed} from '@/lib/prefs';
-import {client, place, useBookings, useCategories, useLooks, useMe, useNotes, useSalons} from '@/lib/queries';
+import {client, place, useBookings, useCategories, useLooks, useMe, useNotes, useSalons, useTopServices} from '@/lib/queries';
 import type {Salon} from '@/lib/types';
 import {Badge, Tools} from '@/ui/Brand';
 import {Page} from '@/ui/Glass';
 import {Icon} from '@/ui/Icon';
 import {Bone, Failed, Notice, Section, T, Tap, usePull} from '@/ui/kit';
 import {BookAgain, OfferBanner, SalonCard, visited} from '@/ui/salons';
+import {ServicePill} from '@/ui/Services';
 import {Visit} from '@/ui/Visit';
 import {move} from '@/ui/motion';
 import {edge, font, useColors} from '@/ui/theme';
@@ -35,6 +36,21 @@ function Offers({salons, near}: {salons: Salon[]; near: boolean}) {
       {salons.length > 1 && <View accessible={false} style={{flexDirection: 'row', justifyContent: 'center', gap: 7}}>
         {salons.map((s, i) => <View key={s.id} style={{height: 7, width: i === at ? 22 : 7, borderRadius: 4, backgroundColor: i === at ? c.accent : c.field}} />)}
       </View>}
+    </View>
+  );
+}
+
+/** What people book most, in two rows that swipe together. */
+function TopServices() {
+  const top = useTopServices();
+  if (!top.isPending && !top.data?.length) return null;
+  const rows = [0, 1].map(row => (top.data ?? []).filter((_, i) => i % 2 === row));
+  return (
+    <View style={{gap: 12}}>
+      <Section title="Top services" action="See all" onPress={() => seeAll()} />
+      {top.isPending ? <Bone height={98} style={{marginHorizontal: edge}} /> : <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{paddingHorizontal: edge}}>
+        <View style={{gap: 10}}>{rows.map((names, row) => <View key={row} style={{flexDirection: 'row', gap: 10, paddingLeft: row * 22}}>{names.map(name => <ServicePill key={name} name={name} onPress={() => {haptic.select(); exploreService(name);}} />)}</View>)}</View>
+      </ScrollView>}
     </View>
   );
 }
@@ -107,6 +123,7 @@ export default function Home() {
             ))}
           </View>
         </View>
+        <TopServices />
         {best.isPending ? <Bone height={186} style={{marginHorizontal: edge, borderRadius: 26}} /> : offers.length > 0 && <Animated.View entering={move(FadeInDown.duration(350))}><Offers key={offers.map(s => s.id).join()} salons={offers} near={!!(at.lat || at.city)} /></Animated.View>}
         <View style={{gap: 12}}>
           <Section title={at.lat ? 'Nearby salons' : at.city ? `Salons in ${at.city}` : 'Popular salons'} action="Map" icon="map" onPress={() => router.push('/map')} />

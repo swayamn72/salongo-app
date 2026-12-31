@@ -7,9 +7,9 @@ const s = JSON.parse(read(`./${set}/data.json`));
 // Recorded dates are moved on, so "tomorrow" is still tomorrow.
 const shift = Math.round((Date.now() + 330 * 60000 - Date.parse(s.recorded)) / 86400000 - 0.5) * 86400000;
 const fresh = text => text.replace(/\d{4}-\d\d-\d\d(?=["T])/g, d => new Date(Date.parse(d) + shift).toISOString().slice(0, 10));
-// One demo visit is always a little under an hour away, with its check-in code open.
-const soon = new Date((Math.floor(Date.now() / 900000) + 3) * 900000 + 330 * 60000).toISOString();
-const near = (key, value) => (value?.id === 'soon' && value.timeSlot ? {...value, date: soon.slice(0, 10), timeSlot: soon.slice(11, 16), otpUnlockAt: new Date(Date.now() - 60000).toISOString(), originalTotal: 1799, finalTotal: 1799, advanceAmount: 540, remainingAmount: 1259} : value);
+// One visit is always less than 15 minutes away, so its check-in OTP is open.
+const quarter = () => (Math.floor(Date.now() / 900000) + 1) * 900000;
+const near = (key, value) => (value?.id === 'soon' && value.timeSlot ? {...value, date: new Date(quarter() + 330 * 60000).toISOString().slice(0, 10), timeSlot: new Date(quarter() + 330 * 60000).toISOString().slice(11, 16), otpUnlockAt: new Date(quarter() - 900000).toISOString(), originalTotal: 1799, finalTotal: 1799, advanceAmount: 540, remainingAmount: 1259} : value);
 /** The demo list answers to the city and search box, like the real one. */
 const find = (all, q) => {
   const salons = all.data.salons.filter(x => (!q.get('city') || x.city === q.get('city')) && (!q.get('search') || JSON.stringify(x).toLowerCase().includes(q.get('search').toLowerCase())));
@@ -20,7 +20,7 @@ createServer((req, res) => {
   const {pathname: p, searchParams: q} = new URL(req.url, 'http://x');
   const origin = `http://${req.headers.host}`;
   const send = (type, body) => {res.writeHead(200, {'content-type': type, 'access-control-allow-origin': '*'}); res.end(body);};
-  const json = (value, status = 200) => {res.statusCode = status; res.setHeader('content-type', 'application/json'); const text = fresh(JSON.stringify(value)).replaceAll('http://ORIGIN', origin); res.end(s.demo ? JSON.stringify(JSON.parse(text), near) : text);};
+  const json = (value, status = 200) => {res.statusCode = status; res.setHeader('content-type', 'application/json'); const text = fresh(JSON.stringify(value)).replaceAll('http://ORIGIN', origin); res.end(JSON.stringify(JSON.parse(text), near));};
   console.log(req.method, req.url);
   const photo = p.match(/^\/photos\/(1[0-4]|[1-9])\.jpg$/);
   if (photo) return send('image/jpeg', read(`./${set}/${photo[1]}.jpg`));

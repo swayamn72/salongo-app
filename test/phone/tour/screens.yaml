@@ -2,22 +2,25 @@
 appId: in.mysalongo.app
 ---
 - runFlow: {file: open.yaml, env: {LINK: "/", SEE: "Your booking.*", NAME: "20-home"}}
+- tapOn: {text: "Your booking, .*", optional: true}
+- waitForAnimationToEnd: {timeout: 3000}
+- takeScreenshot: 201-home-small
 - scroll
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 21-home-lower
 - scroll
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 22-home-end
-- runFlow: {file: open.yaml, env: {LINK: "/search", SEE: ".* salons", NAME: "23-explore"}}
+- runFlow: {file: tab.yaml, env: {LINK: "/search", SEE: ".* salons", NAME: "23-explore"}}
 - runFlow: {file: open.yaml, env: {LINK: "/filters", SEE: "Sort by", NAME: "24-filters"}}
 - runFlow: {file: open.yaml, env: {LINK: "/map", SEE: "Offers only", NAME: "25-map"}}
 - runFlow: {file: open.yaml, env: {LINK: "/place", SEE: "Where are you looking.*", NAME: "26-place"}}
-- runFlow: {file: open.yaml, env: {LINK: "/saved", SEE: "Stillwater Spa.*", NAME: "27-saved"}}
-- runFlow: {file: open.yaml, env: {LINK: "/bookings", SEE: "Upcoming", NAME: "28-bookings"}}
+- runFlow: {file: tab.yaml, env: {LINK: "/saved", SEE: "Stillwater Spa.*", NAME: "27-saved"}}
+- runFlow: {file: tab.yaml, env: {LINK: "/bookings", SEE: "Upcoming", NAME: "28-bookings"}}
 - tapOn: {text: "Past", optional: true}
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 29-past-bookings
-- runFlow: {file: open.yaml, env: {LINK: "/profile", SEE: "Riya Sen.*", NAME: "30-profile"}}
+- runFlow: {file: tab.yaml, env: {LINK: "/profile", SEE: "Riya Sen.*", NAME: "30-profile"}}
 - runFlow: {file: open.yaml, env: {LINK: "/salon/ivory", SEE: "Reviews", NAME: "31-salon"}}
 - tapOn: {text: "Reviews", optional: true}
 - waitForAnimationToEnd: {timeout: 4000}
@@ -26,7 +29,7 @@ appId: in.mysalongo.app
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 33-salon-about
 - runFlow: {file: open.yaml, env: {LINK: "/salon/pune", SEE: "Reviews", NAME: "34-new-salon"}}
-- runFlow: {file: open.yaml, env: {LINK: "/booking/soon", SEE: "Your check-in code", NAME: "35-check-in-code"}}
+- runFlow: {file: open.yaml, env: {LINK: "/booking/soon", SEE: "Check-in OTP", NAME: "35-check-in-code"}}
 - runFlow: {file: open.yaml, env: {LINK: "/booking/demo-1", SEE: "Confirmed", NAME: "36-booking"}}
 - runFlow: {file: open.yaml, env: {LINK: "/booking/demo-4", SEE: "Completed", NAME: "37-completed-visit"}}
 - runFlow: {file: open.yaml, env: {LINK: "/booking/demo-7", SEE: "Cancelled", NAME: "38-cancelled"}}
