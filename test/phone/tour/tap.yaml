@@ -1,0 +1,9 @@
+# Opens a sheet by tapping its button on Home, as a customer does. Never fails, like open.yaml.
+# A link that starts the app straight on a sheet with two heights leaves it stuck at the bottom on Android.
+appId: in.mysalongo.app
+---
+- runFlow: {file: tab.yaml, env: {LINK: "/", SEE: "Top services", NAME: "home-behind"}}
+- tapOn: {text: "${TAP}", optional: true}
+- extendedWaitUntil: {visible: "${SEE}", timeout: 15000, optional: true}
+- waitForAnimationToEnd: {timeout: 4000}
+- takeScreenshot: ${NAME}

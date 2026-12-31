@@ -84,6 +84,8 @@ function Sheet({b, tabs}: {b: Booking; tabs: boolean}) {
     },
   });
   const slide = useAnimatedStyle(() => ({transform: [{translateY: y.get()}]}));
+  // As a strip, the details would show through the tab bar or behind the phone's own buttons.
+  const fade = useAnimatedStyle(() => ({opacity: Math.min(1, Math.max(0, (rest - y.get()) / 60))}));
   const params = {id: b.id};
   const pay = b.status === 'pending';
   const when = `${day(b.date)}, ${clock(b.timeSlot)}`;
@@ -107,7 +109,7 @@ function Sheet({b, tabs}: {b: Booking; tabs: boolean}) {
               <View style={{transform: [{rotate: open ? '0deg' : '180deg'}]}}><Icon name="down" tint={c.muted} /></View>
             </View>
           </Tap>
-          <View accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'} aria-hidden={!open} style={{flexGrow: 1, paddingHorizontal: edge, paddingTop: 4, gap: 12}}>
+          <Animated.View pointerEvents={open ? 'auto' : 'none'} accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'} aria-hidden={!open} style={[{flexGrow: 1, paddingHorizontal: edge, paddingTop: 4, gap: 12}, fade]}>
             <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
               <Icon name="scissors" size={19} tint={c.accent} />
               <T numberOfLines={2} maxFontSizeMultiplier={1.2} style={{flex: 1}}>{b.services.map(s => s.name).join(', ')}</T>
@@ -118,7 +120,7 @@ function Sheet({b, tabs}: {b: Booking; tabs: boolean}) {
               : hasCode(b) ? <CheckIn b={b} watching={watching} />
               : <View style={{flexGrow: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 24, borderCurve: 'continuous', backgroundColor: c.deep, padding: 18}}>
                 <T tint={c.onDeep} style={{textAlign: 'center', fontFamily: font.semi}}>{b.status === 'arrived' ? 'You are checked in. Enjoy your visit.' : 'Waiting for the salon to accept your new time.'}</T></View>}
-          </View>
+          </Animated.View>
         </Animated.View>
       </GestureDetector>
     </View>

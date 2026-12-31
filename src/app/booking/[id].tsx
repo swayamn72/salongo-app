@@ -65,7 +65,7 @@ export default function BookingScreen() {
         {b.appliedCoupon && <Price label={`Coupon ${b.appliedCoupon.code}`} amount={`-${rupees(b.appliedCoupon.discountAmount)}`} />}
         <Line gap={2} />
         {b.advanceAmount > 0 && <Price label={b.paymentStatus === 'paid' ? 'Advance paid' : 'Advance to pay'} amount={rupees(b.advanceAmount)} />}
-        {!['cancelled', 'rejected', 'expired', 'no_show'].includes(statusKey) && <Price label="Pending at salon" amount={rupees(b.remainingAmount)} />}
+        {!['cancelled', 'rejected', 'expired', 'no_show'].includes(statusKey) && <Price label={statusKey === 'completed' ? 'Paid at salon' : 'Pending at salon'} amount={rupees(b.remainingAmount)} />}
       </Card>
       {(live || pending) && <View style={{gap: 4}}>
         {live && minutesLeft > 15 && <Button kind="outline" title="Change time" onPress={() => router.push({pathname: '/booking/move', params})} />}

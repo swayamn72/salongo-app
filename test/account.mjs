@@ -4,7 +4,8 @@ await test(async () => {
   const page = await phone();
   await step('returning customer', async () => {await signIn(page); await page.getByLabel('6-digit code').fill('123456'); await page.waitForURL(u => !u.pathname.includes('sign-in')); await sheet(page).waitFor(); await shot(page, '40-home');});
   const open = async (path, text, name) => {await page.goto(origin + path); await see(page, text); await shot(page, name);};
-  await step('bookings', async () => {await open('/bookings', 'Stillwater Spa', '41-bookings'); await small(page); await press(page, 'Past', 'tab'); await see(page, 'Completed'); await shot(page, '42-past');});
+  await step('bookings', async () => {await open('/bookings', 'Stillwater Spa', '41-bookings'); await small(page); await press(page, 'Past', 'tab'); await see(page, 'Completed'); await shot(page, '42-past');
+    await page.getByText('Completed').filter({visible: true}).first().click(); await see(page, 'Paid at salon'); await shot(page, '43-completed');});
   await step('check-in code', () => open('/booking/soon', /\d ?\d ?\d ?\d ?\d/, '43-code'));
   await step('rate a visit', async () => {
     await open('/booking/past', 'Rate your visit', '44-past'); await press(page, 'Rate your visit'); await see(page, 'How was Glow Studio?'); await press(page, '4 stars');

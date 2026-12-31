@@ -13,7 +13,9 @@ await test(async () => {
   await step('swiping down leaves a tenth of the screen, swiping up opens it', async () => {
     await drag(250); await sheetIs(page, false); await shot(page, '81-small');
     const {height, y} = await sheet(page).boundingBox(); if (Math.abs(height - 85) > 2) throw new Error('height ' + height); if (Math.abs(y + height - (852 - 66)) > 3) throw new Error('not above the tab bar: ' + (y + height));
-    await drag(-250); await sheetIs(page, true);
+    const shown = () => page.getByText('Advance paid').filter({visible: true}).last().evaluate(e => {let o = 1; for (; e; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o;});
+    if (await shown() > 0.01) throw new Error('the details show under the strip');
+    await drag(-250); await sheetIs(page, true); await page.waitForTimeout(400); if (await shown() < 0.99) throw new Error('the details stay faded');
   });
   await step('stays small on the other tabs', async () => {
     await small(page); for (const tab of ['Explore', 'Saved', 'Profile', 'Bookings']) {await page.getByRole('tab', {name: tab}).or(page.getByRole('link', {name: tab})).last().click(); await sheetIs(page, false);} await shot(page, '82-bookings-small');

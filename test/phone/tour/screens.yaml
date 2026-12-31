@@ -12,9 +12,9 @@ appId: in.mysalongo.app
 - waitForAnimationToEnd: {timeout: 4000}
 - takeScreenshot: 22-home-end
 - runFlow: {file: tab.yaml, env: {LINK: "/search", SEE: ".* salons", NAME: "23-explore"}}
-- runFlow: {file: open.yaml, env: {LINK: "/filters", SEE: "Sort by", NAME: "24-filters"}}
+- runFlow: {file: tap.yaml, env: {TAP: "Filters", SEE: "Sort by", NAME: "24-filters"}}
 - runFlow: {file: open.yaml, env: {LINK: "/map", SEE: "Offers only", NAME: "25-map"}}
-- runFlow: {file: open.yaml, env: {LINK: "/place", SEE: "Where are you looking.*", NAME: "26-place"}}
+- runFlow: {file: tap.yaml, env: {TAP: "Area: .*", SEE: "Where are you looking.*", NAME: "26-place"}}
 - runFlow: {file: tab.yaml, env: {LINK: "/saved", SEE: "Stillwater Spa.*", NAME: "27-saved"}}
 - runFlow: {file: tab.yaml, env: {LINK: "/bookings", SEE: "Upcoming", NAME: "28-bookings"}}
 - tapOn: {text: "Past", optional: true}
