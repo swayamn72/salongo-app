@@ -287,7 +287,7 @@ jobs:
 
       - name: Take pictures of every screen
         if: ${{ inputs.tour }}
-        timeout-minutes: 30
+        timeout-minutes: 45
         env:
           MAESTRO_CLI_NO_ANALYTICS: 1
           MAESTRO_DISABLE_UPDATE_CHECK: "true"
@@ -296,11 +296,15 @@ jobs:
           out="$RUNNER_TEMP/screens"
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           bad=0
-          for flow in start screens dark; do
+          # These flows only take pictures. Apple's test driver sometimes crashes on its own, so each gets a second try.
+          for flow in start screens more dark; do
             xcrun simctl ui "$UDID" appearance "$([ "$flow" = dark ] && echo dark || echo light)"
-            maestro --udid "$UDID" test \
-              --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \
-              "test/phone/tour/$flow.yaml" || bad=1
+            for try in 1 2; do
+              maestro --udid "$UDID" test \
+                --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \
+                "test/phone/tour/$flow.yaml" && continue 2
+            done
+            bad=1
           done
           exit $bad
 

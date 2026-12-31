@@ -239,7 +239,7 @@ jobs:
           bar enter; bar clock -e hhmm 0941; bar battery -e level 100 -e plugged false; bar notifications -e visible false
           bar network -e wifi show -e level 4; bar network -e mobile show -e datatype none -e level 4
           bad=0
-          for flow in start screens dark; do
+          for flow in start screens more dark; do
             adb shell cmd uimode night "$([ "$flow" = dark ] && echo yes || echo no)"
             maestro test \
               --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \

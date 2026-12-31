@@ -1,4 +1,4 @@
-# Screenshot tour, part 2: every other screen, signed in after start.yaml.
+# Screenshot tour, part 2: the main screens, signed in after start.yaml.
 appId: in.mysalongo.app
 ---
 - runFlow: {file: open.yaml, env: {LINK: "/", SEE: "Your booking.*", NAME: "20-home"}}
@@ -33,16 +33,3 @@ appId: in.mysalongo.app
 - runFlow: {file: open.yaml, env: {LINK: "/booking/demo-1", SEE: "Confirmed", NAME: "36-booking"}}
 - runFlow: {file: open.yaml, env: {LINK: "/booking/demo-4", SEE: "Completed", NAME: "37-completed-visit"}}
 - runFlow: {file: open.yaml, env: {LINK: "/booking/demo-7", SEE: "Cancelled", NAME: "38-cancelled"}}
-- runFlow: {file: open.yaml, env: {LINK: "/booking/move?id=demo-2", SEE: "Stylist", NAME: "39-change-time"}}
-- runFlow: {file: open.yaml, env: {LINK: "/booking/cancel?id=demo-2", SEE: "You will get back.*", NAME: "40-cancel"}}
-- runFlow: {file: open.yaml, env: {LINK: "/booking/rate?id=demo-4&salonId=lotus&name=Lotus%20Day%20Spa", SEE: "How was.*", NAME: "41-rate"}}
-- runFlow: {file: open.yaml, env: {LINK: "/membership", SEE: "Glow Gold.*", NAME: "42-memberships"}}
-- runFlow: {file: open.yaml, env: {LINK: "/membership/plan-1", SEE: "Book with this plan", NAME: "43-membership"}}
-- runFlow: {file: open.yaml, env: {LINK: "/account/notes", SEE: "Refund sent.*", NAME: "44-notifications"}}
-- runFlow: {file: open.yaml, env: {LINK: "/account/edit", SEE: "Change photo", NAME: "45-your-details"}}
-- runFlow: {file: open.yaml, env: {LINK: "/account/email", SEE: "Send code", NAME: "46-confirm-email"}}
-- runFlow: {file: open.yaml, env: {LINK: "/account/appearance", SEE: "Dark.*", NAME: "47-appearance"}}
-- runFlow: {file: open.yaml, env: {LINK: "/account/help", SEE: "Email us", NAME: "48-help"}}
-- runFlow: {file: open.yaml, env: {LINK: "/account/server", SEE: "Use this server", NAME: "49-test-server"}}
-- runFlow: {file: open.yaml, env: {LINK: "/try-on", SEE: "Choose from my photos", NAME: "50-try-on"}}
-- runFlow: {file: open.yaml, env: {LINK: "/nowhere", SEE: ".*", NAME: "51-not-found"}}

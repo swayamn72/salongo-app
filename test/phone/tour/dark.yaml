@@ -1,4 +1,4 @@
-# Screenshot tour, part 3: the main screens again. The phone itself is set to dark first.
+# Screenshot tour, part 4: the main screens again. The phone itself is set to dark first.
 appId: in.mysalongo.app
 ---
 - runFlow: {file: open.yaml, env: {LINK: "/", SEE: "Your booking.*", NAME: "60-dark-home"}}
