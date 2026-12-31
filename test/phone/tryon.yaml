@@ -1,7 +1,8 @@
 # Runs last: a real photo goes from the phone's own picker, through the crop, to a finished look.
 appId: in.mysalongo.app
 ---
-- addMedia: ["../sample/2.jpg"]
+# On iPhone the workflow adds the photo.
+- runFlow: {when: {platform: Android}, commands: [{addMedia: ["../sample/2.jpg"]}]}
 - launchApp: {stopApp: true}
 - extendedWaitUntil: {visible: "Search salons or services", timeout: 60000}
 - scrollUntilVisible: {element: "Try a hairstyle on your photo", direction: DOWN, centerElement: true}

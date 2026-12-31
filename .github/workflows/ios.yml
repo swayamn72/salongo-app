@@ -23,6 +23,9 @@ on:
       app_run:
         description: Use the simulator app from this earlier run id (blank = build a new one)
         required: false
+      flows:
+        description: Which phone tests to run, in order (book signs in, so it goes first)
+        default: book dark tryon
 
 permissions:
   contents: read
@@ -243,6 +246,12 @@ jobs:
           ditto -x -k "$RUNNER_TEMP/app/app.zip" "$RUNNER_TEMP/install"
           xcrun simctl install "$UDID" "$RUNNER_TEMP"/install/*.app
 
+      # Done here because Maestro gave up after 5 minutes when the photo library was still waking up.
+      - name: Put the try-on photo in the photo library
+        if: ${{ !inputs.tour }}
+        timeout-minutes: 12
+        run: xcrun simctl addmedia "$UDID" test/sample/2.jpg
+
       # The checksum is the one published with the release as checksums_sha256.txt.
       # Maestro needs Java 17 or newer, which the runner image includes.
       - name: Install Maestro
@@ -266,9 +275,10 @@ jobs:
           MAESTRO_DISABLE_UPDATE_CHECK: "true"
           # The first start of the test driver is slow on a hosted runner.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: 300000
+          FLOWS: ${{ inputs.flows }}
         run: |
           out="$RUNNER_TEMP/screens"
-          for flow in book dark tryon; do
+          for flow in $FLOWS; do
             maestro --udid "$UDID" test \
               --format junit --output "$out/$flow.xml" \
               --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \
