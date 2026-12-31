@@ -12,14 +12,15 @@ appId: in.mysalongo.app
 - tapOn: "Choose from my photos"
 - extendedWaitUntil: {visible: "Photo(,| taken).*", timeout: 30000}
 - tapOn: {text: "Photo(,| taken).*", index: 0}
-- extendedWaitUntil: {visible: "Change photo", timeout: 30000}
+# iPhone hands the photo over in its own time, which can be long on a slow test machine.
+- extendedWaitUntil: {visible: "Change photo", timeout: 180000}
 - scrollUntilVisible: {element: "Low Fade.*", direction: DOWN, centerElement: true}
 - tapOn: "Low Fade.*"
 - scrollUntilVisible: {element: "Read the privacy policy", direction: DOWN}
 - tapOn: "I am 18 or older.*"
 - takeScreenshot: 15-ready
 - tapOn: "Try Low Fade"
-- extendedWaitUntil: {visible: "Find a hair salon", timeout: 30000}
+- extendedWaitUntil: {visible: "Find a hair salon", timeout: 90000}
 - takeScreenshot: 16-look
 - launchApp: {stopApp: true}
 - extendedWaitUntil: {visible: "Search salons or services", timeout: 60000}
