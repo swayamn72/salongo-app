@@ -1,4 +1,4 @@
-import {Linking} from 'react-native';
+import {Alert, Linking} from 'react-native';
 import {WebView} from 'react-native-webview';
 import {page, read, type CheckoutProps} from './Checkout.shared';
 
@@ -12,7 +12,7 @@ export function Checkout(props: CheckoutProps) {
       onShouldStartLoadWithRequest={({url}) => {
         if (/^(https?|about|data|blob):/i.test(url)) return true;
         // UPI apps (Google Pay, PhonePe, Paytm) open from their own links.
-        Linking.openURL(url).catch(() => {});
+        Linking.openURL(url).catch(() => Alert.alert('That app did not open', 'It may not be on this phone. Please choose another way to pay.'));
         return false;
       }} />
   );
