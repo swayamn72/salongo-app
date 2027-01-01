@@ -19,6 +19,10 @@ on:
         description: Also take pictures of every screen with the demo data, on a second phone
         type: boolean
         default: false
+      private_tour:
+        description: Take pictures with the private data in the PRIVATE_TOUR secret instead
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -115,7 +119,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.tour && '["tests", "tour"]' || '["tests"]') }}
+        part: ${{ fromJSON(inputs.private_tour && '["tour"]' || inputs.tour && '["tests", "tour"]' || '["tests"]') }}
     env:
       # avdmanager and the emulator otherwise look in different folders on this runner.
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -187,6 +191,13 @@ jobs:
             sleep 10
           done
 
+      # Real salons and the steps to picture them. They come from a secret because this repository is public.
+      - name: Unpack the private data
+        if: ${{ inputs.private_tour }}
+        env:
+          PRIVATE_TOUR: ${{ secrets.PRIVATE_TOUR }}
+        run: base64 -d <<< "$PRIVATE_TOUR" | tar xz
+
       # The app calls the address built into it, so this machine answers there with test/sample.
       - name: Start the sample server
         if: ${{ inputs.test_build }}
@@ -195,7 +206,7 @@ jobs:
           port="$(node -p 'new URL(process.env.EXPO_PUBLIC_API_URL).port || 80')"
           sudo ip addr add "$host/32" dev lo
           mkdir -p "$RUNNER_TEMP/screens"
-          nohup node test/sample-server.mjs "$port" ${{ matrix.part == 'tour' && 'demo' || 'sample' }} > "$RUNNER_TEMP/screens/server.log" 2>&1 &
+          nohup node test/sample-server.mjs "$port" ${{ inputs.private_tour && 'live' || matrix.part == 'tour' && 'demo' || 'sample' }} > "$RUNNER_TEMP/screens/server.log" 2>&1 &
           curl -sf --retry 30 --retry-delay 1 --retry-connrefused "$EXPO_PUBLIC_API_URL/api/user/salons" | head -c 100
 
       - name: Launch
@@ -239,7 +250,7 @@ jobs:
           bar enter; bar clock -e hhmm 0941; bar battery -e level 100 -e plugged false; bar notifications -e visible false
           bar network -e wifi show -e level 4; bar network -e mobile show -e datatype none -e level 4
           bad=0
-          for flow in start screens more dark; do
+          for flow in ${{ inputs.private_tour && 'live' || 'start screens more dark' }}; do
             adb shell cmd uimode night "$([ "$flow" = dark ] && echo yes || echo no)"
             maestro test \
               --test-output-dir "$out/$flow" --debug-output "$out/$flow-debug" \
@@ -259,4 +270,4 @@ jobs:
         with:
           name: android-screens-${{ matrix.part }}
           path: ${{ runner.temp }}/screens
-          retention-days: 14
+          retention-days: ${{ inputs.private_tour && 1 || 14 }}

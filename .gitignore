@@ -39,3 +39,7 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Real salons, unpacked from a GitHub secret for pictures. Never commit.
+test/live/
+test/phone/tour/live*.yaml

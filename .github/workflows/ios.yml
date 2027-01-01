@@ -26,6 +26,10 @@ on:
       flows:
         description: Which phone tests to run, in order (book signs in, so it goes first)
         default: book dark tryon
+      private_tour:
+        description: Take pictures with the private data in the PRIVATE_TOUR secret instead
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -229,6 +233,13 @@ jobs:
           echo "UDID=$udid" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$udid" -b
 
+      # Real salons and the steps to picture them. They come from a secret because this repository is public.
+      - name: Unpack the private data
+        if: ${{ inputs.private_tour }}
+        env:
+          PRIVATE_TOUR: ${{ secrets.PRIVATE_TOUR }}
+        run: base64 -d <<< "$PRIVATE_TOUR" | tar xz
+
       # The app calls the address built into it, so this machine answers there with test/sample.
       - name: Start the sample server
         if: ${{ inputs.test_build }}
@@ -237,7 +248,7 @@ jobs:
           port="$(node -p 'new URL(process.env.EXPO_PUBLIC_API_URL).port || 80')"
           sudo ifconfig lo0 alias "$host"
           mkdir -p "$RUNNER_TEMP/screens"
-          nohup node test/sample-server.mjs "$port" ${{ inputs.tour && 'demo' || 'sample' }} > "$RUNNER_TEMP/screens/server.log" 2>&1 &
+          nohup node test/sample-server.mjs "$port" ${{ inputs.private_tour && 'live' || inputs.tour && 'demo' || 'sample' }} > "$RUNNER_TEMP/screens/server.log" 2>&1 &
           curl -sf --retry 30 --retry-delay 1 --retry-connrefused "$EXPO_PUBLIC_API_URL/api/user/salons" | head -c 100
 
       - name: Install the app
@@ -248,7 +259,7 @@ jobs:
 
       # Done here because Maestro gave up after 5 minutes when the photo library was still waking up.
       - name: Put the try-on photo in the photo library
-        if: ${{ !inputs.tour }}
+        if: ${{ !inputs.tour && !inputs.private_tour }}
         timeout-minutes: 12
         run: xcrun simctl addmedia "$UDID" test/sample/2.jpg
 
@@ -268,7 +279,7 @@ jobs:
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
 
       - name: Run the UI flows
-        if: ${{ !inputs.tour }}
+        if: ${{ !inputs.tour && !inputs.private_tour }}
         timeout-minutes: 30
         env:
           MAESTRO_CLI_NO_ANALYTICS: 1
@@ -286,7 +297,7 @@ jobs:
           done
 
       - name: Take pictures of every screen
-        if: ${{ inputs.tour }}
+        if: ${{ inputs.tour || inputs.private_tour }}
         timeout-minutes: 45
         env:
           MAESTRO_CLI_NO_ANALYTICS: 1
@@ -297,7 +308,7 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           bad=0
           # These flows only take pictures. Apple's test driver sometimes crashes on its own, so each gets a second try.
-          for flow in start screens more dark; do
+          for flow in ${{ inputs.private_tour && 'live' || 'start screens more dark' }}; do
             xcrun simctl ui "$UDID" appearance "$([ "$flow" = dark ] && echo dark || echo light)"
             for try in 1 2; do
               maestro --udid "$UDID" test \
@@ -322,5 +333,5 @@ jobs:
         with:
           name: iphone-screens
           path: ${{ runner.temp }}/screens
-          retention-days: 14
+          retention-days: ${{ inputs.private_tour && 1 || 14 }}
           if-no-files-found: error

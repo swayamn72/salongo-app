@@ -1,4 +1,5 @@
-// Plays back test/sample for the phone tests on GitHub, or test/demo for the screenshot tour. Usage: node test/sample-server.mjs [port] [sample|demo]
+// Plays back test/sample for the phone tests on GitHub, or test/demo for the screenshot tour. Usage: node test/sample-server.mjs [port] [sample|demo|live]
+// test/live is unpacked from a GitHub secret and is never committed.
 import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 const read = name => readFileSync(new URL(name, import.meta.url));
@@ -9,7 +10,7 @@ const shift = Math.round((Date.now() + 330 * 60000 - Date.parse(s.recorded)) / 8
 const fresh = text => text.replace(/\d{4}-\d\d-\d\d(?=["T])/g, d => new Date(Date.parse(d) + shift).toISOString().slice(0, 10));
 // One visit is always less than 15 minutes away, so its check-in OTP is open.
 const quarter = () => (Math.floor(Date.now() / 900000) + 1) * 900000;
-const near = (key, value) => (value?.id === 'soon' && value.timeSlot ? {...value, date: new Date(quarter() + 330 * 60000).toISOString().slice(0, 10), timeSlot: new Date(quarter() + 330 * 60000).toISOString().slice(11, 16), otpUnlockAt: new Date(quarter() - 900000).toISOString(), originalTotal: 1799, finalTotal: 1799, advanceAmount: 540, remainingAmount: 1259} : value);
+const near = (key, value) => (value?.id === 'soon' && value.timeSlot ? {...value, date: new Date(quarter() + 330 * 60000).toISOString().slice(0, 10), timeSlot: new Date(quarter() + 330 * 60000).toISOString().slice(11, 16), otpUnlockAt: new Date(quarter() - 900000).toISOString(), ...(!s.live && {originalTotal: 1799, finalTotal: 1799, advanceAmount: 540, remainingAmount: 1259})} : value);
 /** The demo list answers to the city and search box, like the real one. */
 const find = (all, q) => {
   const salons = all.data.salons.filter(x => (!q.get('city') || x.city === q.get('city')) && (!q.get('search') || JSON.stringify(x).toLowerCase().includes(q.get('search').toLowerCase())));
@@ -52,7 +53,8 @@ createServer((req, res) => {
   if (path === 'bookings/pricing-preview') return json(s.price);
   if (path === 'coupons/validate') return json(s.coupon);
   if (path === 'bookings') return json(s.made, 201);
-  if (path.endsWith('/create-order')) return json(s.order);
+  // A live order opens Razorpay's own page, which cannot be paid here, so the booking counts as paid from then on.
+  if (path.endsWith('/create-order')) {paid ||= !!s.live; return json(s.order);}
   if (path.endsWith('/verify')) {paid = true; return json(s.verify);}
   return json({success: true});
 }).listen(Number(process.argv[2] || 8090), '0.0.0.0', () => console.log('ready'));
