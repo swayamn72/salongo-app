@@ -173,7 +173,7 @@ jobs:
           df -h /
           mkdir -p "$RUNNER_TEMP/screens"
           nohup "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim \
-            -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 2 > "$RUNNER_TEMP/screens/emulator.log" 2>&1 &
+            -no-snapshot -gpu ${{ inputs.private_tour && 'swangle_indirect' || 'swiftshader_indirect' }} -memory 3072 -cores 2 > "$RUNNER_TEMP/screens/emulator.log" 2>&1 &
           adb="$ANDROID_HOME/platform-tools/adb"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           for i in $(seq 100); do
