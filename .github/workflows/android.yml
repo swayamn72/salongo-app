@@ -108,9 +108,10 @@ jobs:
           test -n "$EXPO_PUBLIC_API_URL" || fail "api_url is empty"
           grep -aqF "$EXPO_PUBLIC_API_URL" "$RUNNER_TEMP/check/assets/index.android.bundle" || fail "The API URL is not in the bundle"
 
+  # The tests sign in and book, so they only ever run against the sample server, never a public one (https).
   emulator:
     needs: apk
-    if: ${{ !cancelled() && inputs.test_build && (inputs.apk_run || needs.apk.result == 'success') }}
+    if: ${{ !cancelled() && inputs.test_build && !startsWith(inputs.api_url, 'https') && (inputs.apk_run || needs.apk.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     permissions:

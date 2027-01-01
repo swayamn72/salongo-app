@@ -158,8 +158,9 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  # The tests sign in and book, so they only ever run against the sample server, never a public one (https).
   simulator:
-    if: ${{ inputs.test_build }}
+    if: ${{ inputs.test_build && !startsWith(inputs.api_url, 'https') }}
     runs-on: macos-26
     timeout-minutes: 90
     permissions:
