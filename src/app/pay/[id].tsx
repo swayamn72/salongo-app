@@ -11,6 +11,8 @@ import {Button, Notice, T, Tap} from '@/ui/kit';
 import {useColors} from '@/ui/theme';
 
 const RAZORPAY = 'https://checkout.razorpay.com/v1/checkout.js';
+/** The sample server's key. It has its own pretend payment page; every other server uses Razorpay. */
+const PRETEND = 'rzp_test_local';
 
 export default function Pay() {
   const {id} = useLocalSearchParams<{id: string}>();
@@ -45,7 +47,7 @@ export default function Pay() {
         : stopped ? <View><Notice icon="card" title="Not paid yet" text={`${stopped} Your time is held for a few more minutes.`} action="Try again" onPress={again} /><Button kind="text" title="Pay later" onPress={leave} /></View>
         : order.isError ? <Notice icon="info" title="Payment cannot start" text={message(order.error)} action="See booking" onPress={leave} />
         : !order.data || order.isFetching || me.isPending ? <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><ActivityIndicator size="large" color={c.accent} /></View>
-        : <Checkout order={order.data} salon={order.data.booking.salonName} colour={c.accent} background={c.bg} onOutcome={outcome} script={TEST_BUILD ? `${server.get()}/test/checkout.js` : RAZORPAY}
+        : <Checkout order={order.data} salon={order.data.booking.salonName} colour={c.accent} background={c.bg} onOutcome={outcome} script={TEST_BUILD && order.data.keyId === PRETEND ? `${server.get()}/test/checkout.js` : RAZORPAY}
             person={{name: me.data?.name ?? '', email: me.data?.email ?? '', phone: me.data?.phone ?? ''}} />}
     </View>
   );
