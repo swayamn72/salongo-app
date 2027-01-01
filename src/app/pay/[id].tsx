@@ -1,7 +1,8 @@
 import {useMutation, useQuery} from '@tanstack/react-query';
 import {router, Stack, useLocalSearchParams} from 'expo-router';
 import {useState} from 'react';
-import {ActivityIndicator, View} from 'react-native';
+import {ActivityIndicator, Platform, View} from 'react-native';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {ApiError, message, post, server, TEST_BUILD} from '@/lib/api';
 import {haptic} from '@/lib/haptics';
 import {refreshBookings, useMe} from '@/lib/queries';
@@ -17,6 +18,7 @@ const PRETEND = 'rzp_test_local';
 export default function Pay() {
   const {id} = useLocalSearchParams<{id: string}>();
   const c = useColors();
+  const {bottom} = useSafeAreaInsets();
   const me = useMe();
   const [stopped, setStopped] = useState<string | null>(null);
   const [paid, setPaid] = useState<Paid | null>(null);
@@ -47,8 +49,11 @@ export default function Pay() {
         : stopped ? <View><Notice icon="card" title="Not paid yet" text={`${stopped} Your time is held for a few more minutes.`} action="Try again" onPress={again} /><Button kind="text" title="Pay later" onPress={leave} /></View>
         : order.isError ? <Notice icon="info" title="Payment cannot start" text={message(order.error)} action="See booking" onPress={leave} />
         : !order.data || order.isFetching || me.isPending ? <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}><ActivityIndicator size="large" color={c.accent} /></View>
-        : <Checkout order={order.data} salon={order.data.booking.salonName} colour={c.accent} background={c.bg} onOutcome={outcome} script={TEST_BUILD && order.data.keyId === PRETEND ? `${server.get()}/test/checkout.js` : RAZORPAY}
-            person={{name: me.data?.name ?? '', email: me.data?.email ?? '', phone: me.data?.phone ?? ''}} />}
+        // Android draws its buttons over the page, which would hide the last line of Razorpay's.
+        : <View style={{flex: 1, paddingBottom: Platform.OS === 'android' ? bottom : 0}}>
+            <Checkout order={order.data} salon={order.data.booking.salonName} colour={c.accent} background={c.bg} onOutcome={outcome} script={TEST_BUILD && order.data.keyId === PRETEND ? `${server.get()}/test/checkout.js` : RAZORPAY}
+              person={{name: me.data?.name ?? '', email: me.data?.email ?? '', phone: me.data?.phone ?? ''}} />
+          </View>}
     </View>
   );
 }
